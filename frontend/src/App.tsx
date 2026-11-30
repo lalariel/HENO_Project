@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CreateChallenge from './components/CreateChallenge'
 
 function App() {
   const [message, setMessage] = useState('טרם בוצעה בדיקה')
@@ -33,6 +34,8 @@ function App() {
       </button>
 
       <p>{message}</p>
+      <hr />
+<CreateChallenge />
     </div>
   )
 }

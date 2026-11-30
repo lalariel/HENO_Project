@@ -2,8 +2,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.services.supabase_client import get_supabase
 from fastapi import HTTPException
+from app.routes.challenges import router as challenges_router
 
 app = FastAPI(title="HENO API")
+app.include_router(challenges_router)
 
 app.add_middleware(
     CORSMiddleware,
