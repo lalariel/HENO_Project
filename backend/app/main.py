@@ -1,10 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.services.supabase_client import get_supabase
-from fastapi import HTTPException
+from app.routes.delete_challenge import router as delete_router
 from app.routes.challenges import router as challenges_router
 
 app = FastAPI(title="HENO API")
+app.include_router(delete_router)
 app.include_router(challenges_router)
 
 app.add_middleware(
@@ -40,7 +41,7 @@ def database_health_check():
     except Exception as e:
         print(f"Database error: {type(e).__name__}: {e}", flush=True)
 
-    raise HTTPException(
-        status_code=503,
-        detail="Database connection failed"
-    )
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection failed"
+        )
