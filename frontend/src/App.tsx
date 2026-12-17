@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DeleteChallenge from './components/DeleteChallenge'
+import CreateChallenge from './components/CreateChallenge'
 import GetChallenges from './components/GetChallenges'
 import UpdateChallenge from './components/UpdateChallenge'
 
@@ -38,6 +39,8 @@ function App() {
       <p>{message}</p>
       <GetChallenges />
       <DeleteChallenge />
+      <hr />
+<CreateChallenge />
       <UpdateChallenge />
     </div>
   )
