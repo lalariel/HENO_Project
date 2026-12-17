@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import DeleteChallenge from './components/DeleteChallenge'
 import CreateChallenge from './components/CreateChallenge'
+import GetChallenges from './components/GetChallenges'
+import UpdateChallenge from './components/UpdateChallenge'
 
 function App() {
   const [message, setMessage] = useState('טרם בוצעה בדיקה')
@@ -35,9 +37,11 @@ function App() {
       </button>
 
       <p>{message}</p>
+      <GetChallenges />
       <DeleteChallenge />
       <hr />
 <CreateChallenge />
+      <UpdateChallenge />
     </div>
   )
 }

@@ -7,6 +7,13 @@ from app.routes.challenges import router as challenges_router
 app = FastAPI(title="HENO API")
 app.include_router(delete_router)
 app.include_router(challenges_router)
+from app.routes.get_challenges import router as get_router
+from app.routes.update_challenge import router as update_router
+
+app = FastAPI(title="HENO API")
+app.include_router(delete_router)
+app.include_router(get_router)
+app.include_router(update_router)
 
 app.add_middleware(
     CORSMiddleware,
