@@ -73,11 +73,22 @@
   background-color: #f1f5f9;
 }
 
-.register-message {
+.register-message-area {
   min-height: 1.25em;
   margin: -4px 0 0;
-  color: #b42318;
   font-size: 0.9rem;
+}
+
+.register-message {
+  margin: 0;
+}
+
+.register-message-error {
+  color: #a33a32;
+}
+
+.register-message-success {
+  color: #2f6b4f;
 }
 
 .register-submit {
