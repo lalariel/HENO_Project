@@ -1,9 +1,15 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
+from postgrest.exceptions import APIError
+from httpx import RequestError
 
 from app.models.challenge import ChallengeCreate
 from app.services.supabase_client import get_supabase
 from app.services.auth import get_current_user_id
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/challenges",
@@ -44,10 +50,49 @@ def create_challenge(
     except HTTPException:
         raise
 
+    except APIError as error:
+        logger.warning(
+            "Database error code: %s",
+            error.code,
+        )
+
+        if error.code == "23505":
+            raise HTTPException(
+                status_code=409,
+                detail="Challenge conflicts with existing data",
+            )
+
+        if error.code in (
+            "23502", "23503", "23514", "22P02"
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Invalid challenge data",
+            )
+
+        if error.code == "42501":
+            raise HTTPException(
+                status_code=403,
+                detail="Permission denied",
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Database operation failed",
+        )
+
+    except RequestError:
+        logger.warning("Database connection failed")
+
+        raise HTTPException(
+            status_code=503,
+            detail="Database service unavailable",
+        )
+
     except Exception as error:
-        print(
-            f"Create challenge error: {type(error).__name__}",
-            flush=True,
+        logger.error(
+            "Unexpected error: %s",
+            type(error).__name__,
         )
 
         raise HTTPException(
