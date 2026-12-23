@@ -110,11 +110,16 @@
   --color-text-link: var(--primitive-indigo-800);
   --color-text-link-hover: var(--primitive-indigo-700);
   --color-text-on-accent: var(--primitive-indigo-900);
+  --color-text-success: var(--primitive-success-700);
+  --color-text-error: var(--primitive-error-700);
+  --color-text-warning: var(--primitive-warning-700);
+  --color-text-info: var(--primitive-info-700);
 
   /* Border colors */
-  --color-border: var(--primitive-neutral-200);
-  --color-border-strong: var(--primitive-neutral-300);
-  --color-border-hover: var(--primitive-indigo-300);
+  --color-border: var(--primitive-neutral-500);
+  --color-border-subtle: var(--primitive-neutral-200);
+  --color-border-strong: var(--primitive-neutral-700);
+  --color-border-hover: var(--primitive-indigo-800);
   --color-border-focus: var(--primitive-indigo-800);
   --color-border-disabled: var(--primitive-neutral-100);
 
@@ -127,12 +132,12 @@
   --color-error-hover: var(--primitive-error-700);
   --color-error-soft: var(--primitive-error-50);
   --color-error-border: var(--primitive-error-100);
-  --color-warning: var(--primitive-warning-600);
-  --color-warning-hover: var(--primitive-warning-700);
+  --color-warning: var(--primitive-warning-700);
+  --color-warning-hover: #703E00;
   --color-warning-soft: var(--primitive-warning-50);
   --color-warning-border: var(--primitive-warning-100);
-  --color-info: var(--primitive-info-600);
-  --color-info-hover: var(--primitive-info-700);
+  --color-info: var(--primitive-info-700);
+  --color-info-hover: #1D3F70;
   --color-info-soft: var(--primitive-info-50);
   --color-info-border: var(--primitive-info-100);
 
