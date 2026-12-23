@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import { Button } from './ui'
+
+const API_URL =
+  import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 interface Challenge {
   id: string
@@ -18,7 +22,7 @@ function GetChallenges() {
     setStatus('טוען אתגרים...')
 
     try {
-      const response = await fetch('http://localhost:8000/challenges')
+      const response = await fetch(`${API_URL}/challenges`)
 
       if (!response.ok) {
         throw new Error('Failed to fetch')
@@ -35,12 +39,17 @@ function GetChallenges() {
   }
 
   return (
-    <div style={{ marginTop: '30px', borderTop: '1px solid #ccc', paddingTop: '20px' }}>
+    <div style={{ marginTop: '30px', borderTop: '1px solid var(--color-border-subtle)', paddingTop: '20px' }}>
       <h3>רשימת אתגרים (GET)</h3>
 
-      <button onClick={fetchChallenges} disabled={loading}>
-        {loading ? 'טוען...' : 'הצג אתגרים'}
-      </button>
+      <Button
+        type="button"
+        variant="primary"
+        loading={loading}
+        onClick={fetchChallenges}
+      >
+        הצג אתגרים
+      </Button>
 
       {status && <p>{status}</p>}
 
@@ -50,7 +59,7 @@ function GetChallenges() {
             <li
               key={challenge.id}
               style={{
-                border: '1px solid #ddd',
+                border: '1px solid var(--color-border-subtle)',
                 borderRadius: '8px',
                 padding: '12px',
                 marginBottom: '10px',
@@ -59,7 +68,7 @@ function GetChallenges() {
               <strong>{challenge.name}</strong>
               <p><strong>תיאור:</strong> {challenge.description}</p>
               <p><strong>מטרה:</strong> {challenge.goal}</p>
-              <small style={{ color: '#666' }}>מזהה: {challenge.id}</small>
+              <small style={{ color: 'var(--color-text-muted)' }}>מזהה: {challenge.id}</small>
             </li>
           ))}
         </ul>

@@ -3,6 +3,11 @@ import DeleteChallenge from './components/DeleteChallenge'
 import CreateChallenge from './components/CreateChallenge'
 import GetChallenges from './components/GetChallenges'
 import UpdateChallenge from './components/UpdateChallenge'
+import { Button, Card } from './components/ui'
+import './App.css'
+
+const API_URL =
+  import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 function App() {
   const [message, setMessage] = useState('טרם בוצעה בדיקה')
@@ -12,7 +17,7 @@ function App() {
 
     try {
       const response = await fetch(
-        'http://localhost:8000/health/database'
+        `${API_URL}/health/database`,
       )
 
       if (!response.ok) {
@@ -27,73 +32,65 @@ function App() {
     }
   }
 
-  // סגנון אחיד לכרטיסיות כדי לשמור על מראה נקי
-  const cardStyle = {
-    backgroundColor: '#ffffff',
-    borderRadius: '10px',
-    padding: '20px 24px',
-    marginBottom: '20px',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
-    border: '1px solid #eaeaea',
-  }
-
   return (
-    <div
-      dir="rtl"
-      style={{
-        minHeight: '100vh',
-        backgroundColor: '#f5f7fa',
-        padding: '40px 20px',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        color: '#222',
-      }}
-    >
-      <div style={{ maxWidth: '750px', margin: '0 auto' }}>
-        <header style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <h1 style={{ margin: '0 0 8px 0', color: '#1a202c', letterSpacing: '1px' }}>
-            HENO
-          </h1>
-          <p style={{ margin: 0, color: '#64748b' }}>ניהול אתגרים ובדיקת תשתית</p>
+    <main className="app-page" dir="rtl">
+      <div className="app-container">
+        <header className="app-header">
+          <h1>CHALLENGE TOGETHER</h1>
+          <p>ניהול אתגרים ובדיקת תשתית</p>
         </header>
 
-        <section style={cardStyle}>
-          <CreateChallenge />
-        </section>
+        <CreateChallenge />
 
-        <section style={cardStyle}>
-          <GetChallenges />
-        </section>
+        <div className="app-grid">
+          <Card
+            as="section"
+            variant="elevated"
+            padding="lg"
+            title="רשימת אתגרים"
+          >
+            <GetChallenges />
+          </Card>
 
-        <section style={cardStyle}>
-          <UpdateChallenge />
-        </section>
+          <Card
+            as="section"
+            variant="elevated"
+            padding="lg"
+            title="עדכון אתגר"
+          >
+            <UpdateChallenge />
+          </Card>
 
-        <section style={cardStyle}>
-          <DeleteChallenge />
-        </section>
+          <Card
+            as="section"
+            variant="elevated"
+            padding="lg"
+            title="מחיקת אתגר"
+          >
+            <DeleteChallenge />
+          </Card>
+        </div>
 
-        <section style={{ ...cardStyle, backgroundColor: '#f8fafc', textAlign: 'center' }}>
-          <h3 style={{ marginTop: 0 }}>בדיקת תשתית המערכת</h3>
-          <button
+        <Card
+          as="section"
+          variant="outlined"
+          padding="lg"
+          title="בדיקת תשתית המערכת"
+          className="app-health"
+        >
+          <Button
+            type="button"
+            variant="primary"
             onClick={checkBackend}
-            style={{
-              padding: '8px 18px',
-              backgroundColor: '#2563eb',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontSize: '14px',
-            }}
           >
             בדיקת חיבור לשרת
-          </button>
-          <p style={{ marginBottom: 0, marginTop: '12px', color: '#475569' }}>
+          </Button>
+          <p className="app-health-message" role="status">
             {message}
           </p>
-        </section>
+        </Card>
       </div>
-    </div>
+    </main>
   )
 }
 

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { signUp } from '../services/authService';
+import { Button, Card, Input } from './ui';
+import AuthLandscape from './auth/AuthLandscape';
 import './Register.css';
 
 interface RegisterProps {
@@ -179,23 +181,33 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
   };
 
   return (
-    <div className="register-page" dir="rtl">
-      <section className="register-card" aria-labelledby="register-title">
-        <h1 className="register-title" id="register-title">
-          יצירת חשבון
-        </h1>
-        <p className="register-description">מלאו את הפרטים כדי להירשם</p>
+    <main className="register-page" dir="rtl">
+      <AuthLandscape />
 
-        <form className="register-form" onSubmit={handleSubmit} noValidate>
-          <div className="register-field">
-            <label className="register-label" htmlFor="register-full-name">
-              שם מלא
-            </label>
-            <input
-              className="register-input"
+      <div className="register-form-area">
+        <Card
+          as="section"
+          variant="auth"
+          padding="lg"
+          aria-labelledby="register-title"
+          header={
+            <>
+              <div className="register-brand">CHALLENGE TOGETHER</div>
+              <h1 className="register-title" id="register-title">
+                האתגר שלך מתחיל כאן
+              </h1>
+              <p className="register-description">
+                ביחד קל יותר להגיע רחוק
+              </p>
+            </>
+          }
+        >
+          <form className="register-form" onSubmit={handleSubmit} noValidate>
+            <Input
               id="register-full-name"
               name="fullName"
               type="text"
+              label="שם מלא"
               autoComplete="name"
               placeholder="הקלידו שם מלא"
               value={fullName}
@@ -205,19 +217,14 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
               }}
               required
               disabled={isSubmitting}
+              fullWidth
             />
-          </div>
 
-          <div className="register-field">
-            <label className="register-label" htmlFor="register-email">
-              אימייל
-            </label>
-            <input
-              className="register-input"
+            <Input
               id="register-email"
               name="email"
               type="email"
-              dir="ltr"
+              label="אימייל"
               autoComplete="email"
               placeholder="name@example.com"
               value={email}
@@ -227,19 +234,14 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
               }}
               required
               disabled={isSubmitting}
+              fullWidth
             />
-          </div>
 
-          <div className="register-field">
-            <label className="register-label" htmlFor="register-password">
-              סיסמה
-            </label>
-            <input
-              className="register-input"
+            <Input
               id="register-password"
               name="password"
               type="password"
-              dir="ltr"
+              label="סיסמה"
               autoComplete="new-password"
               placeholder="בחרו סיסמה"
               value={password}
@@ -249,19 +251,14 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
               }}
               required
               disabled={isSubmitting}
+              fullWidth
             />
-          </div>
 
-          <div className="register-field">
-            <label className="register-label" htmlFor="register-confirm-password">
-              אימות סיסמה
-            </label>
-            <input
-              className="register-input"
+            <Input
               id="register-confirm-password"
               name="confirmPassword"
               type="password"
-              dir="ltr"
+              label="אימות סיסמה"
               autoComplete="new-password"
               placeholder="הקלידו את הסיסמה שוב"
               value={confirmPassword}
@@ -271,40 +268,47 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
               }}
               required
               disabled={isSubmitting}
+              fullWidth
             />
-          </div>
 
-          <div className="register-message-area">
-            {errorMessage && (
-              <p className="register-message register-message-error" role="alert">
-                {errorMessage}
-              </p>
-            )}
-            {successMessage && (
-              <p className="register-message register-message-success" role="status">
-                {successMessage}
-              </p>
-            )}
-          </div>
+            <div className="register-message-area" aria-live="polite">
+              {errorMessage && (
+                <p className="register-message register-message-error" role="alert">
+                  {errorMessage}
+                </p>
+              )}
+              {successMessage && (
+                <p className="register-message register-message-success" role="status">
+                  {successMessage}
+                </p>
+              )}
+            </div>
 
-          <button className="register-submit" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'נרשמים...' : 'הרשמה'}
-          </button>
-        </form>
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              loading={isSubmitting}
+            >
+              הרשמה
+            </Button>
+          </form>
 
-        <p className="register-login-prompt">
-          כבר יש לכם חשבון?{' '}
-          <button
-            className="register-login-link"
-            type="button"
-            onClick={onSwitchToLogin}
-            disabled={!onSwitchToLogin || isSubmitting}
-          >
-            להתחברות
-          </button>
-        </p>
-      </section>
-    </div>
+          <p className="register-login-prompt">
+            כבר יש לכם חשבון?{' '}
+            <Button
+              variant="link"
+              type="button"
+              onClick={onSwitchToLogin}
+              disabled={!onSwitchToLogin || isSubmitting}
+            >
+              להתחברות
+            </Button>
+          </p>
+        </Card>
+      </div>
+    </main>
   );
 }
 

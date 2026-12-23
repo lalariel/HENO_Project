@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import { Button } from './ui'
+
+const API_URL =
+  import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 export default function DeleteChallenge() {
   const [id, setId] = useState('')
@@ -19,7 +23,7 @@ export default function DeleteChallenge() {
 
     try {
       const response = await fetch(
-        `http://localhost:8000/challenges/${encodeURIComponent(id.trim())}`,
+        `${API_URL}/challenges/${encodeURIComponent(id.trim())}`,
         { method: 'DELETE' }
       )
 
@@ -51,12 +55,14 @@ export default function DeleteChallenge() {
         onChange={(e) => setId(e.target.value)}
       />
 
-      <button
+      <Button
+        type="button"
+        variant="danger"
         onClick={deleteChallenge}
-        disabled={loading}
+        loading={loading}
       >
-        {loading ? 'מוחק...' : 'מחיקת אתגר'}
-      </button>
+        מחיקת אתגר
+      </Button>
 
       <p>{message}</p>
     </section>
