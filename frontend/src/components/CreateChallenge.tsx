@@ -105,6 +105,72 @@ function CreateChallenge() {
           />
         </div>
 
+        <h3>פרטים נוספים</h3>
+
+        <div>
+          <label htmlFor="challenge-frequency">
+            תדירות משימות
+          </label>
+          <select
+            id="challenge-frequency"
+            value={form.task_frequency}
+            onChange={e =>
+              updateField('task_frequency', e.target.value)
+            }
+          >
+            <option value="">בחרי תדירות</option>
+            <option value="daily">יומית</option>
+            <option value="weekly">שבועית</option>
+            <option value="monthly">חודשית</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="challenge-start-date">
+            תאריך התחלה
+          </label>
+          <input
+            id="challenge-start-date"
+            type="date"
+            value={form.start_date}
+            onChange={e =>
+              updateField('start_date', e.target.value)
+            }
+          />
+        </div>
+
+        <div>
+          <label htmlFor="challenge-end-date">
+            תאריך סיום
+          </label>
+          <input
+            id="challenge-end-date"
+            type="date"
+            value={form.end_date}
+            min={form.start_date || undefined}
+            onChange={e =>
+              updateField('end_date', e.target.value)
+            }
+          />
+        </div>
+
+        <div>
+          <label htmlFor="challenge-tags">
+            תגיות
+          </label>
+          <input
+            id="challenge-tags"
+            value={form.tags}
+            placeholder="לימודים, התמדה, התפתחות אישית"
+            onChange={e =>
+              updateField('tags', e.target.value)
+            }
+          />
+          <small>
+            הפרידי בין התגיות באמצעות פסיקים
+          </small>
+        </div>
+
         <button type="submit" disabled>
           שמירת טיוטה
         </button>

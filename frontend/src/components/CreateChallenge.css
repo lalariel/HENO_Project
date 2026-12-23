@@ -78,3 +78,16 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.create-challenge h3 {
+  margin: 12px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 19px;
+  color: #1a202c;
+}
+
+.create-challenge small {
+  color: #64748b;
+  font-size: 12px;
+}
