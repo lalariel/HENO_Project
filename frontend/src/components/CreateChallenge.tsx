@@ -171,6 +171,82 @@ function CreateChallenge() {
           </small>
         </div>
 
+        <h3>סוג האתגר והמשתתפים</h3>
+
+        <div>
+          <label htmlFor="challenge-type">
+            סוג האתגר
+          </label>
+
+          <select
+            id="challenge-type"
+            value={form.challenge_type}
+            onChange={e => {
+              const type = e.target.value as
+                ChallengeFormData['challenge_type']
+
+              setForm(previous => ({
+                ...previous,
+                challenge_type: type,
+                min_participants:
+                  type === 'private'
+                    ? ''
+                    : previous.min_participants,
+                max_participants:
+                  type === 'private'
+                    ? ''
+                    : previous.max_participants,
+              }))
+            }}
+          >
+            <option value="private">אתגר פרטי</option>
+            <option value="group">אתגר קבוצתי</option>
+            <option value="public">אתגר ציבורי</option>
+          </select>
+        </div>
+
+        {form.challenge_type !== 'private' && (
+          <>
+            <div>
+              <label htmlFor="min-participants">
+                מינימום משתתפים
+              </label>
+              <input
+                id="min-participants"
+                type="number"
+                min="1"
+                step="1"
+                value={form.min_participants}
+                onChange={e =>
+                  updateField(
+                    'min_participants',
+                    e.target.value
+                  )
+                }
+              />
+            </div>
+
+            <div>
+              <label htmlFor="max-participants">
+                מקסימום משתתפים
+              </label>
+              <input
+                id="max-participants"
+                type="number"
+                min={form.min_participants || '1'}
+                step="1"
+                value={form.max_participants}
+                onChange={e =>
+                  updateField(
+                    'max_participants',
+                    e.target.value
+                  )
+                }
+              />
+            </div>
+          </>
+        )}
+
         <button type="submit" disabled>
           שמירת טיוטה
         </button>
