@@ -1,18 +1,21 @@
-from uuid import UUID
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from app.services.supabase_client import get_supabase
+from app.services.auth import get_current_user_id
 
 router = APIRouter()
 
 
 @router.get("/challenges")
-def get_challenges():
+def get_challenges(
+    user_id: str = Depends(get_current_user_id)
+):
     try:
         supabase = get_supabase()
 
         result = (
             supabase.table("challenges")
             .select("*")
+            .eq("creator_id", user_id)
             .order("created_at", desc=True)
             .execute()
         )
@@ -24,30 +27,3 @@ def get_challenges():
         )
 
     return result.data
-
-
-@router.delete("/challenges/{challenge_id}")
-def delete_challenge(challenge_id: UUID):
-    try:
-        supabase = get_supabase()
-
-        result = (
-            supabase.table("challenges")
-            .delete()
-            .eq("id", str(challenge_id))
-            .execute()
-        )
-
-    except Exception:
-        raise HTTPException(
-            status_code=500,
-            detail="Failed to delete challenge"
-        )
-
-    if not result.data:
-        raise HTTPException(
-            status_code=404,
-            detail="Challenge not found"
-        )
-
-    return {"message": "Challenge deleted successfully"}

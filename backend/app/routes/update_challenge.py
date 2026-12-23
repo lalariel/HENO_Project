@@ -1,14 +1,18 @@
 from uuid import UUID
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from app.services.supabase_client import get_supabase
+from app.services.auth import get_current_user_id
 from app.models.challenge_update import ChallengeUpdate
 
 router = APIRouter()
 
 
 @router.patch("/challenges/{challenge_id}")
-def update_challenge(challenge_id: UUID, challenge: ChallengeUpdate):
-
+def update_challenge(
+    challenge_id: UUID,
+    challenge: ChallengeUpdate,
+    user_id: str = Depends(get_current_user_id)
+):
     update_data = challenge.model_dump(exclude_unset=True)
 
     if not update_data:
@@ -30,6 +34,7 @@ def update_challenge(challenge_id: UUID, challenge: ChallengeUpdate):
             supabase.table("challenges")
             .update(update_data)
             .eq("id", str(challenge_id))
+            .eq("creator_id", user_id)
             .execute()
         )
 

@@ -1,12 +1,16 @@
 from uuid import UUID
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from app.services.supabase_client import get_supabase
+from app.services.auth import get_current_user_id
 
 router = APIRouter()
 
 
 @router.delete("/challenges/{challenge_id}")
-def delete_challenge(challenge_id: UUID):
+def delete_challenge(
+    challenge_id: UUID,
+    user_id: str = Depends(get_current_user_id)
+):
     try:
         supabase = get_supabase()
 
@@ -14,6 +18,7 @@ def delete_challenge(challenge_id: UUID):
             supabase.table("challenges")
             .delete()
             .eq("id", str(challenge_id))
+            .eq("creator_id", user_id)
             .execute()
         )
 
