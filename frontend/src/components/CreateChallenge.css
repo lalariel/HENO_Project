@@ -1,0 +1,80 @@
+
+.create-challenge {
+  direction: rtl;
+  text-align: right;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.create-challenge h2 {
+  margin: 0 0 24px;
+  color: #1a202c;
+  font-size: 26px;
+}
+
+.create-challenge form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.create-challenge form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.create-challenge label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.create-challenge input,
+.create-challenge textarea,
+.create-challenge select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 15px;
+  transition: border-color 0.2s;
+}
+
+.create-challenge textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.create-challenge input:focus,
+.create-challenge textarea:focus,
+.create-challenge select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #2563eb15;
+}
+
+.create-challenge button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2563eb;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-challenge button:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.create-challenge button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
