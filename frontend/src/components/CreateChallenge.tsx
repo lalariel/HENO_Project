@@ -1,37 +1,58 @@
+
 import './CreateChallenge.css'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-
 import { initialChallengeForm } from '../types/challenge'
 import type { ChallengeFormData } from '../types/challenge'
+import {
+  validateChallenge,
+  type ChallengeErrors,
+} from '../utils/challengeValidation'
 
 function CreateChallenge() {
   const [form, setForm] = useState<ChallengeFormData>(
     initialChallengeForm
   )
 
+  const [errors, setErrors] = useState<ChallengeErrors>({})
+  const [submitted, setSubmitted] = useState(false)
+
   const updateField = <K extends keyof ChallengeFormData,>(
     field: K,
     value: ChallengeFormData[K]
   ) => {
-    setForm(previous => ({
-      ...previous,
+    const updatedForm = {
+      ...form,
       [field]: value,
-    }))
+    }
+
+    setForm(updatedForm)
+
+    if (submitted) {
+      setErrors(validateChallenge(updatedForm))
+    }
   }
 
-  const handleSubmit = (
-    event: FormEvent<HTMLFormElement>
-  ) => {
-    event.preventDefault()
-    // API integration will be implemented in task 82.
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+
+    setSubmitted(true)
+
+    const validationErrors = validateChallenge(form)
+    setErrors(validationErrors)
+
+    if (Object.keys(validationErrors).length > 0) {
+      return
+    }
+
+    console.log('Challenge form is valid')
   }
 
   return (
     <section dir="rtl" className="create-challenge">
       <h2>יצירת אתגר חדש</h2>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div>
           <label htmlFor="challenge-name">
             שם האתגר *
@@ -44,6 +65,11 @@ function CreateChallenge() {
             }
             required
           />
+          {errors.name && (
+            <span className="field-error">
+              {errors.name}
+            </span>
+          )}
         </div>
 
         <div>
@@ -58,6 +84,11 @@ function CreateChallenge() {
             }
             required
           />
+          {errors.goal && (
+            <span className="field-error">
+              {errors.goal}
+            </span>
+          )}
         </div>
 
         <div>
@@ -72,6 +103,11 @@ function CreateChallenge() {
             }
             required
           />
+          {errors.description && (
+            <span className="field-error">
+              {errors.description}
+            </span>
+          )}
         </div>
 
         <div>
@@ -86,6 +122,11 @@ function CreateChallenge() {
             }
             required
           />
+          {errors.category && (
+            <span className="field-error">
+              {errors.category}
+            </span>
+          )}
         </div>
 
         <div>
@@ -103,6 +144,11 @@ function CreateChallenge() {
             }
             required
           />
+          {errors.duration_days && (
+            <span className="field-error">
+              {errors.duration_days}
+            </span>
+          )}
         </div>
 
         <h3>פרטים נוספים</h3>
@@ -152,6 +198,11 @@ function CreateChallenge() {
               updateField('end_date', e.target.value)
             }
           />
+          {errors.end_date && (
+            <span className="field-error">
+              {errors.end_date}
+            </span>
+          )}
         </div>
 
         <div>
@@ -185,18 +236,24 @@ function CreateChallenge() {
               const type = e.target.value as
                 ChallengeFormData['challenge_type']
 
-              setForm(previous => ({
-                ...previous,
+              const updatedForm = {
+                ...form,
                 challenge_type: type,
                 min_participants:
                   type === 'private'
                     ? ''
-                    : previous.min_participants,
+                    : form.min_participants,
                 max_participants:
                   type === 'private'
                     ? ''
-                    : previous.max_participants,
-              }))
+                    : form.max_participants,
+              }
+
+              setForm(updatedForm)
+
+              if (submitted) {
+                setErrors(validateChallenge(updatedForm))
+              }
             }}
           >
             <option value="private">אתגר פרטי</option>
@@ -224,6 +281,11 @@ function CreateChallenge() {
                   )
                 }
               />
+              {errors.min_participants && (
+                <span className="field-error">
+                  {errors.min_participants}
+                </span>
+              )}
             </div>
 
             <div>
@@ -243,11 +305,16 @@ function CreateChallenge() {
                   )
                 }
               />
+              {errors.max_participants && (
+                <span className="field-error">
+                  {errors.max_participants}
+                </span>
+              )}
             </div>
           </>
         )}
 
-        <button type="submit" disabled>
+        <button type="submit">
           שמירת טיוטה
         </button>
       </form>
