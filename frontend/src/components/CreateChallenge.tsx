@@ -100,6 +100,7 @@ function CreateChallenge() {
       padding="lg"
       title="יוצרים אתגר חדש"
       description="בחרו יעד שמדליק אתכם והפכו אותו למסע קטן וברור."
+      aria-labelledby="challenge-title"
       className="create-challenge"
     >
       <form onSubmit={handleSubmit} noValidate>

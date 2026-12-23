@@ -3,6 +3,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
   type Ref,
+  useId,
 } from 'react'
 import styles from './Card.module.css'
 
@@ -57,11 +58,14 @@ export const Card = forwardRef<HTMLElement, CardProps>(
       padding = 'md',
       as = 'section',
       className,
+      'aria-labelledby': ariaLabelledBy,
       ...cardProps
     },
     ref,
   ) => {
     const Component = as
+    const generatedTitleId = useId()
+    const titleId = ariaLabelledBy ?? generatedTitleId
     const classes = [
       styles.card,
       variantClassNames[variant],
@@ -77,6 +81,9 @@ export const Card = forwardRef<HTMLElement, CardProps>(
         {...cardProps}
         ref={ref as Ref<HTMLDivElement>}
         className={classes}
+        aria-labelledby={
+          ariaLabelledBy ?? (title ? titleId : undefined)
+        }
       >
         {hasHeader ? (
           <div className={styles.headerRow}>
@@ -84,7 +91,9 @@ export const Card = forwardRef<HTMLElement, CardProps>(
               {header ?? (
                 <>
                   {title ? (
-                    <h2 className={styles.title}>{title}</h2>
+                    <h2 id={titleId} className={styles.title}>
+                      {title}
+                    </h2>
                   ) : null}
                   {description ? (
                     <p className={styles.description}>{description}</p>
