@@ -37,8 +37,10 @@ function getAuthErrorMessage(error: unknown): string {
 
   if (
     code === 'validation_failed' ||
+    code === 'email_address_invalid' ||
     message.includes('invalid email') ||
-    message.includes('unable to validate email')
+    message.includes('unable to validate email') ||
+    (message.includes('email address') && message.includes('invalid'))
   ) {
     return 'כתובת האימייל אינה תקינה.';
   }
