@@ -2,13 +2,31 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { signUp } from '../services/authService';
-import { Button, Card, Input } from './ui';
+import { BrandLogo, Button, Card, Input } from './ui';
 import AuthLandscape from './auth/AuthLandscape';
 import './Register.css';
 
 interface RegisterProps {
   onSuccess?: (session: Session) => void;
   onSwitchToLogin?: () => void;
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="m5 8 7 5 7-5" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="10" width="14" height="11" rx="3" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  )
 }
 
 function getAuthErrorMessage(error: unknown): string {
@@ -192,7 +210,11 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
           aria-labelledby="register-title"
           header={
             <>
-              <div className="register-brand">CHALLENGE TOGETHER</div>
+              <BrandLogo
+                variant="full"
+                size="medium"
+                className="register-brand"
+              />
               <h1 className="register-title" id="register-title">
                 האתגר שלך מתחיל כאן
               </h1>
@@ -227,6 +249,7 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
               label="אימייל"
               autoComplete="email"
               placeholder="name@example.com"
+              startIcon={<MailIcon />}
               value={email}
               onChange={(event) => {
                 clearMessages();
@@ -244,6 +267,7 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
               label="סיסמה"
               autoComplete="new-password"
               placeholder="בחרו סיסמה"
+              startIcon={<LockIcon />}
               value={password}
               onChange={(event) => {
                 clearMessages();
@@ -261,6 +285,7 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
               label="אימות סיסמה"
               autoComplete="new-password"
               placeholder="הקלידו את הסיסמה שוב"
+              startIcon={<LockIcon />}
               value={confirmPassword}
               onChange={(event) => {
                 clearMessages();

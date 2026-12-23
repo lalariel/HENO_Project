@@ -4,6 +4,24 @@
   text-align: start;
 }
 
+.challenge-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.challenge-header h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-card-heading);
+  line-height: var(--line-height-heading);
+}
+
+.challenge-header p {
+  margin-block-start: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
 .create-challenge form {
   display: flex;
   flex-direction: column;

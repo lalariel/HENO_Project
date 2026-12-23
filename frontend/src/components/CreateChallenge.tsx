@@ -11,7 +11,7 @@ import {
   createChallenge,
   ChallengeApiError,
 } from '../services/challengeService'
-import { Button, Card, Input, Select } from './ui'
+import { BrandLogo, Button, Card, Input, Select } from './ui'
 import './CreateChallenge.css'
 
 const frequencyOptions = [
@@ -98,10 +98,17 @@ function CreateChallenge() {
       as="section"
       variant="elevated"
       padding="lg"
-      title="יוצרים אתגר חדש"
-      description="בחרו יעד שמדליק אתכם והפכו אותו למסע קטן וברור."
       aria-labelledby="challenge-title"
       className="create-challenge"
+      header={
+        <div className="challenge-header">
+          <BrandLogo variant="icon" size="medium" />
+          <div>
+            <h2 id="challenge-title">יוצרים אתגר חדש</h2>
+            <p>בחרו יעד שמדליק אתכם והפכו אותו למסע קטן וברור.</p>
+          </div>
+        </div>
+      }
     >
       <form onSubmit={handleSubmit} noValidate>
         <fieldset disabled={loading}>

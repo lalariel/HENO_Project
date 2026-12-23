@@ -3,6 +3,7 @@ import {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react'
+import { TargetLoader } from '../TargetLoader'
 import styles from './Button.module.css'
 
 export type ButtonVariant =
@@ -44,31 +45,12 @@ const sizeClassNames: Record<ButtonSize, string> = {
 
 function LoadingIndicator() {
   return (
-    <span className={styles.loadingIndicator} role="status" aria-label="טוען">
-      <svg
+    <span className={styles.loadingIndicator} role="status">
+      <TargetLoader
+        state="loading"
         className={styles.loadingSvg}
-        viewBox="0 0 24 24"
         aria-hidden="true"
-      >
-        <circle
-          className={styles.loadingRingOuter}
-          cx="12"
-          cy="12"
-          r="8"
-          fill="none"
-          strokeWidth="2.5"
-          strokeDasharray="34 16"
-        />
-        <circle
-          className={styles.loadingRingInner}
-          cx="12"
-          cy="12"
-          r="4"
-          fill="none"
-          strokeWidth="2"
-          strokeDasharray="14 11"
-        />
-      </svg>
+      />
     </span>
   )
 }

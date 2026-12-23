@@ -175,50 +175,13 @@
 }
 
 .loadingSvg {
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: visible;
-  animation: target-spin var(--duration-slow) linear infinite;
-}
-
-.loadingRingOuter {
-  stroke: currentColor;
-  stroke-linecap: round;
-  transform-origin: center;
-  animation: target-ring-outer var(--duration-slow) var(--ease-standard) infinite;
-}
-
-.loadingRingInner {
-  stroke: currentColor;
-  stroke-linecap: round;
-  opacity: 0.72;
-  transform-origin: center;
-  animation: target-ring-inner var(--duration-slow) var(--ease-standard) infinite reverse;
-}
-
-@keyframes target-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes target-ring-outer {
-  50% {
-    stroke-dasharray: 12 38;
-  }
-}
-
-@keyframes target-ring-inner {
-  50% {
-    stroke-dasharray: 6 19;
-  }
+  inline-size: var(--size-icon-medium);
+  block-size: var(--size-icon-medium);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .loadingSvg,
-  .loadingRingOuter,
-  .loadingRingInner {
+  .loadingSvg {
     animation: none;
     transition: none;
   }

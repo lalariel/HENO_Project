@@ -3,12 +3,14 @@
   grid-template-columns: minmax(0, 55%) minmax(0, 45%);
   min-block-size: 100vh;
   background: var(--gradient-page-dreamy);
+  direction: ltr;
 }
 
 .register-form-area {
   display: grid;
   place-items: center;
   padding: var(--space-8) var(--space-6);
+  direction: rtl;
 }
 
 .register-title {
@@ -28,10 +30,7 @@
 
 .register-brand {
   margin-block-end: var(--space-6);
-  color: var(--color-primary);
-  font-size: var(--font-size-helper);
-  font-weight: var(--font-weight-extrabold);
-  letter-spacing: 0.08em;
+  max-inline-size: 16rem;
 }
 
 .register-form {

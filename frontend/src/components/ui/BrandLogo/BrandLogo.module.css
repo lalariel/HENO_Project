@@ -1,0 +1,39 @@
+.logo {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+}
+
+.small {
+  block-size: 2.25rem;
+}
+
+.medium {
+  block-size: 3.25rem;
+}
+
+.large {
+  block-size: 4.5rem;
+}
+
+.icon {
+  aspect-ratio: 1;
+}
+
+.icon.small {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+}
+
+.icon.medium {
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+}
+
+.icon.large {
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+}

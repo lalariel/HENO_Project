@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<style>
+#hit{display:none}#hit:target{display:block;animation:land .32s ease-out both}
+#hit:target~g{animation:none}
+g{transform-origin:54px 66px;animation:spin 1.3s linear infinite}g:last-child{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes land{from{transform:translate(70px,-65px)}80%{transform:translate(-2px,2px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){g,#hit:target{animation:none}}
+</style>
+<circle cx="54" cy="66" r="48" fill="white"/>
+<circle cx="54" cy="66" r="43" fill="none" stroke="#ff781d" stroke-width="10"/>
+<circle cx="54" cy="66" r="25" fill="none" stroke="#ff781d" stroke-width="10"/>
+<circle cx="54" cy="66" r="13" fill="#ff781d"/>
+<g id="hit"><path d="M54 66L102 5 106 20 118 27Z" fill="#4035ef"/><path d="M54 66L106 20 102 5 92 32 118 27Z" fill="#211996"/></g>
+<g><circle cx="54" cy="66" r="43" stroke="#ffd166" stroke-width="10" stroke-dasharray="49 260" fill="none"/></g>
+<g><circle cx="54" cy="66" r="25" stroke="#ffd166" stroke-width="10" stroke-dasharray="29 160" fill="none"/></g>
+</svg>
