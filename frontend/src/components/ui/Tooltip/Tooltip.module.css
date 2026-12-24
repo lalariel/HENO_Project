@@ -1,0 +1,214 @@
+/* =========================================
+   Tooltip trigger
+   ========================================= */
+
+.trigger {
+  position: relative;
+
+  display: block;
+
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* =========================================
+   Tooltip positioning
+   ========================================= */
+
+.tooltip {
+  position: fixed;
+
+  z-index: var(--z-index-tooltip, 9999);
+
+  pointer-events: none;
+
+  inline-size: max-content;
+
+  max-inline-size: min(260px, 80vw);
+
+  user-select: none;
+}
+
+.left {
+  transform: translate(-100%, -50%);
+}
+
+.right {
+  transform: translate(0, -50%);
+}
+
+.top {
+  transform: translate(-50%, -100%);
+}
+
+.bottom {
+  transform: translate(-50%, 0);
+}
+
+/* =========================================
+   Tooltip appearance
+   ========================================= */
+
+.bubble {
+  position: relative;
+
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-block-size: 38px;
+
+  padding: 9px 16px;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+
+  border-radius: 13px;
+
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--color-secondary)
+  );
+
+  color: var(--color-text-inverse);
+
+  font-family: var(--font-family-rubik);
+
+  font-size: 14px;
+
+  font-weight: var(--font-weight-medium);
+
+  line-height: 1.4;
+
+  text-align: center;
+
+  overflow-wrap: anywhere;
+
+  box-shadow:
+    0 9px 24px rgba(55, 48, 232, 0.22),
+    0 3px 8px rgba(55, 48, 232, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+  animation:
+    tooltipEnter 220ms
+    cubic-bezier(0.22, 1.25, 0.36, 1)
+    both;
+}
+
+/* =========================================
+   Tooltip arrow
+   ========================================= */
+
+.bubble::after {
+  position: absolute;
+
+  z-index: -1;
+
+  inline-size: 10px;
+  block-size: 10px;
+
+  border-radius: 2.5px;
+
+  background: var(--color-secondary);
+
+  content: '';
+}
+
+.left .bubble::after {
+  top: 50%;
+  right: -5px;
+
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.right .bubble::after {
+  top: 50%;
+  left: -5px;
+
+  background: var(--color-primary);
+
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.top .bubble::after {
+  bottom: -5px;
+  left: 50%;
+
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.bottom .bubble::after {
+  top: -5px;
+  left: 50%;
+
+  background: var(--color-primary);
+
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* =========================================
+   Animation direction
+   ========================================= */
+
+.left .bubble {
+  --tooltip-x: 7px;
+  --tooltip-y: 0px;
+
+  transform-origin: center right;
+}
+
+.right .bubble {
+  --tooltip-x: -7px;
+  --tooltip-y: 0px;
+
+  transform-origin: center left;
+}
+
+.top .bubble {
+  --tooltip-x: 0px;
+  --tooltip-y: 7px;
+
+  transform-origin: bottom center;
+}
+
+.bottom .bubble {
+  --tooltip-x: 0px;
+  --tooltip-y: -7px;
+
+  transform-origin: top center;
+}
+
+@keyframes tooltipEnter {
+  from {
+    opacity: 0;
+
+    transform:
+      translate(
+        var(--tooltip-x),
+        var(--tooltip-y)
+      )
+      scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translate(0, 0)
+      scale(1);
+  }
+}
+
+/* =========================================
+   Reduced motion
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
+  }
+}

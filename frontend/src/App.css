@@ -67,3 +67,62 @@
     grid-column: 1;
   }
 }
+
+/* =========================================
+   Workspace pages
+   ========================================= */
+
+.workspace-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  min-block-size: 100dvh;
+
+  inline-size: 100%;
+
+  padding-block: 32px;
+  padding-inline: clamp(16px, 3vw, 48px);
+
+  box-sizing: border-box;
+}
+
+.workspace-container {
+  inline-size: 100%;
+  max-inline-size: 1100px;
+  min-inline-size: 0;
+
+  margin-inline: auto;
+}
+
+.workspace-placeholder {
+  inline-size: min(100%, 680px);
+
+  margin-block: auto;
+
+  text-align: center;
+}
+
+.workspace-placeholder h1 {
+  margin: 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-bold);
+}
+
+.workspace-placeholder p {
+  margin-block-start: 12px;
+
+  color: var(--color-text-secondary);
+
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .workspace-page {
+    padding-block-start: 72px;
+    padding-block-end: 24px;
+    padding-inline: 16px;
+  }
+}
