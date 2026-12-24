@@ -36,30 +36,21 @@ export default function AppLayout({
   onNavigate,
 }: AppLayoutProps) {
 
-  const isAuthScreen =
-    activeScreen === 'login' ||
-    activeScreen === 'register';
+  const [isMobile, setIsMobile] =
+    useState(isMobileScreen);
 
-  const [isMobile, setIsMobile] = useState(
-    isMobileScreen
-  );
-
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
 
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      const saved = sessionStorage.getItem(
-        STORAGE_KEY
+      return (
+        sessionStorage.getItem(STORAGE_KEY) ===
+        'collapsed'
       );
-
-      if (saved !== null) {
-        return saved === 'collapsed';
-      }
     } catch {
-      // Storage may be unavailable.
+      return false;
     }
-
-    return isAuthScreen;
   });
 
   useEffect(() => {
@@ -72,7 +63,10 @@ export default function AppLayout({
       setMobileOpen(false);
     }
 
-    media.addEventListener('change', handleChange);
+    media.addEventListener(
+      'change',
+      handleChange
+    );
 
     return () => {
       media.removeEventListener(
@@ -122,7 +116,7 @@ export default function AppLayout({
         nextValue ? 'collapsed' : 'expanded'
       );
     } catch {
-      // The menu still works without storage.
+      // Storage may be unavailable.
     }
   }
 
@@ -130,9 +124,6 @@ export default function AppLayout({
     setMobileOpen(false);
     onNavigate(screen);
   }
-
-  const showSidebar =
-    !isAuthScreen || import.meta.env.DEV;
 
   const compact = !isMobile && collapsed;
 
@@ -142,12 +133,10 @@ export default function AppLayout({
       className={[
         styles.layout,
         compact ? styles.collapsed : '',
-        isAuthScreen ? styles.authLayout : '',
-        !showSidebar ? styles.noSidebar : '',
       ].filter(Boolean).join(' ')}
     >
 
-      {showSidebar && isMobile && (
+      {isMobile && (
         <button
           type="button"
           className={styles.mobileToggle}
@@ -167,7 +156,7 @@ export default function AppLayout({
         </button>
       )}
 
-      {showSidebar && isMobile && mobileOpen && (
+      {isMobile && mobileOpen && (
         <button
           type="button"
           className={styles.overlay}
@@ -176,7 +165,7 @@ export default function AppLayout({
         />
       )}
 
-      {showSidebar && (!isMobile || mobileOpen) && (
+      {(!isMobile || mobileOpen) && (
         <Sidebar
           activeScreen={activeScreen}
           collapsed={compact}

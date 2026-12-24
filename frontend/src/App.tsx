@@ -1,6 +1,25 @@
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 
-import { AppLayout } from './components/layout/AppLayout';
+import type { Session } from '@supabase/supabase-js';
+
+import {
+  getSession,
+  onAuthStateChange,
+  signOut as signOutUser,
+} from './services/authService';
+
+import {
+  AuthContext,
+} from './components/auth/AuthContext';
+
+import AuthPage from './components/auth/AuthPage';
+
+import {
+  AppLayout,
+} from './components/layout/AppLayout';
 
 import type {
   AppScreen,
@@ -8,20 +27,18 @@ import type {
 
 import {
   AppBackground,
+  Button,
   Card,
 } from './components/ui';
 
-import AuthPage from './components/auth/AuthPage';
-
-import Register from './components/Register';
-
 import CreateChallenge from './components/CreateChallenge';
-
 import GetChallenges from './components/GetChallenges';
 
-import DevelopmentDashboard from './DevelopmentDashboard';
-
 import './App.css';
+
+/* =========================================
+   Screen navigation
+   ========================================= */
 
 function getInitialScreen(): AppScreen {
   const screen = new URLSearchParams(
@@ -34,6 +51,7 @@ function getInitialScreen(): AppScreen {
     case 'discover':
     case 'my-challenges':
     case 'create-challenge':
+    case 'edit-challenge':
       return screen;
 
     case 'challenge':
@@ -47,9 +65,108 @@ function getInitialScreen(): AppScreen {
   }
 }
 
+function updateScreenUrl(
+  screen: AppScreen,
+  replace = false,
+) {
+  const url = new URL(window.location.href);
+
+  url.searchParams.set('screen', screen);
+
+  if (replace) {
+    window.history.replaceState(
+      {},
+      '',
+      url.toString()
+    );
+  } else {
+    window.history.pushState(
+      {},
+      '',
+      url.toString()
+    );
+  }
+}
+
+/* =========================================
+   Application
+   ========================================= */
+
 function App() {
+
+  const [session, setSession] =
+    useState<Session | null>(null);
+
+  const [isAuthLoading, setIsAuthLoading] =
+    useState(true);
+
+  const [isSigningOut, setIsSigningOut] =
+    useState(false);
+
+  const [authError, setAuthError] =
+    useState('');
+
   const [activeScreen, setActiveScreen] =
     useState<AppScreen>(getInitialScreen);
+
+  /* =========================================
+     Authentication initialization
+     ========================================= */
+
+  useEffect(() => {
+    let mounted = true;
+    let sessionChanged = false;
+
+    const unsubscribe = onAuthStateChange(
+      (event, nextSession) => {
+        if (!mounted) {
+          return;
+        }
+
+        sessionChanged = true;
+
+        setSession(nextSession);
+        setIsAuthLoading(false);
+
+        if (nextSession) {
+          setAuthError('');
+        }
+
+        if (event === 'SIGNED_OUT') {
+          setActiveScreen('login');
+          updateScreenUrl('login', true);
+        }
+      }
+    );
+
+    getSession()
+      .then((currentSession) => {
+        if (mounted && !sessionChanged) {
+          setSession(currentSession);
+        }
+      })
+      .catch(() => {
+        if (mounted && !sessionChanged) {
+          setAuthError(
+            'לא ניתן לבדוק את מצב ההתחברות כרגע. נסו לרענן את הדף.'
+          );
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setIsAuthLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, []);
+
+  /* =========================================
+     Browser history
+     ========================================= */
 
   useEffect(() => {
     function handlePopState() {
@@ -69,16 +186,46 @@ function App() {
     };
   }, []);
 
+  /* =========================================
+     Effective screen
+     ========================================= */
+
+  const isAuthScreen =
+    activeScreen === 'login' ||
+    activeScreen === 'register';
+
+  const currentScreen: AppScreen = session
+    ? isAuthScreen
+      ? 'discover'
+      : activeScreen
+    : activeScreen === 'register'
+      ? 'register'
+      : 'login';
+
+  useEffect(() => {
+    if (isAuthLoading || authError) {
+      return;
+    }
+
+    const requestedScreen = new URLSearchParams(
+      window.location.search
+    ).get('screen');
+
+    if (requestedScreen !== currentScreen) {
+      updateScreenUrl(currentScreen, true);
+    }
+  }, [currentScreen, isAuthLoading, authError]);
+
+  /* =========================================
+     Navigation
+     ========================================= */
+
   function navigateTo(screen: AppScreen) {
-    const url = new URL(window.location.href);
+    if (screen === currentScreen) {
+      return;
+    }
 
-    url.searchParams.set('screen', screen);
-
-    window.history.pushState(
-      {},
-      '',
-      url.toString()
-    );
+    updateScreenUrl(screen);
 
     setActiveScreen(screen);
 
@@ -88,127 +235,251 @@ function App() {
     });
   }
 
-  const requestedScreen =
-    new URLSearchParams(
-      window.location.search
-    ).get('screen');
+  /* =========================================
+     Authentication success
+     ========================================= */
 
-  if (
-    import.meta.env.DEV &&
-    requestedScreen === 'all'
+  function handleAuthSuccess(
+    nextSession: Session
   ) {
-    return <DevelopmentDashboard />;
+    setSession(nextSession);
+    setAuthError('');
+    setActiveScreen('discover');
+
+    updateScreenUrl('discover', true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant',
+    });
   }
 
-  function renderScreen() {
-    switch (activeScreen) {
+  /* =========================================
+     Sign out
+     ========================================= */
 
-      case 'login':
-      case 'register':
-        return import.meta.env.DEV ? (
-          <AuthPage
-            key={activeScreen}
-            initialMode={activeScreen}
-            onSuccess={() => {
-              navigateTo('my-challenges');
-            }}
-          />
-        ) : (
-          <Register />
+  async function handleSignOut() {
+    if (isSigningOut) {
+      return;
+    }
+
+    setIsSigningOut(true);
+    setAuthError('');
+
+    try {
+      const { error } = await signOutUser();
+
+      if (error) {
+        setAuthError(
+          'ההתנתקות נכשלה. נסו שוב.'
         );
 
-      case 'discover':
-        return (
-          <AppBackground variant="workspace">
+        return;
+      }
 
-            <main
-              className="workspace-page"
-              dir="rtl"
+      setSession(null);
+      setActiveScreen('login');
+
+      updateScreenUrl('login', true);
+    } catch {
+      setAuthError(
+        'ההתנתקות נכשלה. נסו שוב.'
+      );
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  /* =========================================
+     Initial loading
+     ========================================= */
+
+  if (isAuthLoading) {
+    return (
+      <AppBackground variant="auth">
+
+        <main
+          className="workspace-page"
+          dir="rtl"
+        >
+
+          <Card
+            variant="glass"
+            padding="lg"
+            className="workspace-placeholder"
+          >
+
+            <p role="status">
+              טוענים את האזור האישי שלך...
+            </p>
+
+          </Card>
+
+        </main>
+
+      </AppBackground>
+    );
+  }
+
+  /* =========================================
+     Authentication initialization error
+     ========================================= */
+
+  if (!session && authError) {
+    return (
+      <AppBackground variant="auth">
+
+        <main
+          className="workspace-page"
+          dir="rtl"
+        >
+
+          <Card
+            variant="glass"
+            padding="lg"
+            className="workspace-placeholder"
+          >
+
+            <h1>משהו השתבש</h1>
+
+            <p role="alert">
+              {authError}
+            </p>
+
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => window.location.reload()}
             >
+              ניסיון נוסף
+            </Button>
 
-              <Card
-                variant="glass"
-                padding="lg"
-                className="workspace-placeholder"
-              >
+          </Card>
 
-                <h1>גילוי אתגרים</h1>
+        </main>
 
-                <p>
-                  כאן תוכלו לגלות אתגרים חדשים
-                  ולהצטרף למסע הבא שלכם.
-                </p>
+      </AppBackground>
+    );
+  }
 
-              </Card>
+  /* =========================================
+     Public authentication screens
+     ========================================= */
 
-            </main>
+  if (!session) {
+    return (
+      <AuthPage
+        mode={
+          currentScreen === 'register'
+            ? 'register'
+            : 'login'
+        }
+        onModeChange={navigateTo}
+        onSuccess={handleAuthSuccess}
+      />
+    );
+  }
 
-          </AppBackground>
-        );
+  /* =========================================
+     Authenticated workspace
+     ========================================= */
+
+  function renderScreen() {
+    switch (currentScreen) {
 
       case 'my-challenges':
         return (
-          <AppBackground variant="workspace">
-
-            <main
-              className="workspace-page"
-              dir="rtl"
-            >
-
-              <div className="workspace-container">
-                <GetChallenges />
-              </div>
-
-            </main>
-
-          </AppBackground>
+          <div className="workspace-container">
+            <GetChallenges />
+          </div>
         );
 
       case 'create-challenge':
         return (
-          <AppBackground variant="workspace">
-
-            <main
-              className="workspace-page"
-              dir="rtl"
-            >
-
-              <div className="workspace-container">
-                <CreateChallenge />
-              </div>
-
-            </main>
-
-          </AppBackground>
+          <div className="workspace-container">
+            <CreateChallenge />
+          </div>
         );
 
       case 'edit-challenge':
         return (
-          <AppBackground variant="workspace">
+          <Card
+            variant="glass"
+            padding="lg"
+            className="workspace-placeholder"
+          >
 
-            <main className="workspace-page">
+            <h1>עריכת אתגר</h1>
 
-              <Card
-                variant="glass"
-                padding="lg"
-              >
-                <h1>עריכת אתגר</h1>
-              </Card>
+            <p>
+              אפשרות העריכה תתווסף בהמשך.
+            </p>
 
-            </main>
+          </Card>
+        );
 
-          </AppBackground>
+      case 'discover':
+      default:
+        return (
+          <Card
+            variant="glass"
+            padding="lg"
+            className="workspace-placeholder"
+          >
+
+            <h1>גילוי אתגרים</h1>
+
+            <p>
+              כאן תוכלו לגלות אתגרים חדשים
+              ולהצטרף למסע הבא שלכם.
+            </p>
+
+          </Card>
         );
     }
   }
 
   return (
-    <AppLayout
-      activeScreen={activeScreen}
-      onNavigate={navigateTo}
+    <AuthContext.Provider
+      value={{
+        session,
+        user: session.user,
+        isSigningOut,
+        signOut: handleSignOut,
+      }}
     >
-      {renderScreen()}
-    </AppLayout>
+
+      <AppLayout
+        key={session.user.id}
+        activeScreen={currentScreen}
+        onNavigate={navigateTo}
+      >
+
+        <AppBackground variant="workspace">
+
+          <main
+            className="workspace-page"
+            dir="rtl"
+          >
+
+            {authError && (
+              <div
+                className="workspace-auth-error"
+                role="alert"
+              >
+                {authError}
+              </div>
+            )}
+
+            {renderScreen()}
+
+          </main>
+
+        </AppBackground>
+
+      </AppLayout>
+
+    </AuthContext.Provider>
   );
 }
 

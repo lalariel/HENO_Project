@@ -126,3 +126,27 @@
     padding-inline: 16px;
   }
 }
+
+.workspace-auth-error {
+  inline-size: min(100%, 680px);
+
+  margin-block-end: 16px;
+
+  padding: 14px 20px;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--color-error);
+
+  border-radius: 16px;
+
+  background: var(--color-surface);
+
+  color: var(--color-text-error);
+
+  font-weight: var(--font-weight-medium);
+
+  text-align: center;
+
+  box-shadow: var(--shadow-sm);
+}

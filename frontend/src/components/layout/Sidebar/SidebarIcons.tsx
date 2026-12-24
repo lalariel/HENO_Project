@@ -155,29 +155,18 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
-/* Login */
+/* Logout */
 
-export function LoginIcon(props: IconProps) {
+export function LogoutIcon(props: IconProps) {
   return (
     <BaseIcon {...props}>
-      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-      <path d="m10 17 5-5-5-5" />
-      <path d="M15 12H3" />
-    </BaseIcon>
-  );
-}
 
-/* Register */
+      <path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4" />
 
-export function RegisterIcon(props: IconProps) {
-  return (
-    <BaseIcon {...props}>
-      <circle cx="9" cy="7" r="4" />
+      <path d="M16 17l5-5-5-5" />
 
-      <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2" />
+      <path d="M21 12H9" />
 
-      <path d="M19 8v6" />
-      <path d="M16 11h6" />
     </BaseIcon>
   );
 }

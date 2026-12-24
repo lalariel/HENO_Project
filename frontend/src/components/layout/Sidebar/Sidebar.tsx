@@ -1,10 +1,18 @@
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 
-import type { User } from "@supabase/supabase-js";
+import type { User } from '@supabase/supabase-js';
 
-import { getSession, onAuthStateChange } from "../../../services/authService";
+import { useAuth } from '../../auth/AuthContext';
 
-import { BrandLogo, Tooltip } from "../../ui";
+import {
+  BrandLogo,
+  Tooltip,
+} from '../../ui';
 
 import {
   UserIcon,
@@ -14,19 +22,18 @@ import {
   EditIcon,
   CollapseIcon,
   ChevronDownIcon,
-  LoginIcon,
-  RegisterIcon,
-} from "./SidebarIcons";
+  LogoutIcon,
+} from './SidebarIcons';
 
-import styles from "./Sidebar.module.css";
+import styles from './Sidebar.module.css';
 
 export type AppScreen =
-  | "login"
-  | "register"
-  | "discover"
-  | "my-challenges"
-  | "create-challenge"
-  | "edit-challenge";
+  | 'login'
+  | 'register'
+  | 'discover'
+  | 'my-challenges'
+  | 'create-challenge'
+  | 'edit-challenge';
 
 interface SidebarProps {
   activeScreen: AppScreen;
@@ -37,34 +44,33 @@ interface SidebarProps {
 
 const navigationItems = [
   {
-    id: "discover",
-    label: "גילוי אתגרים",
+    id: 'discover',
+    label: 'גילוי אתגרים',
     icon: CompassIcon,
   },
   {
-    id: "my-challenges",
-    label: "האתגרים שלי",
+    id: 'my-challenges',
+    label: 'האתגרים שלי',
     icon: TargetIcon,
   },
   {
-    id: "create-challenge",
-    label: "יצירת אתגר",
+    id: 'create-challenge',
+    label: 'יצירת אתגר',
     icon: CreateIcon,
   },
 ] as const;
 
-function getDisplayName(user: User | null): string {
-  if (!user) {
-    return "אורחת";
-  }
-
+function getDisplayName(user: User): string {
   const fullName = user.user_metadata?.full_name;
 
-  if (typeof fullName === "string" && fullName.trim()) {
+  if (
+    typeof fullName === 'string' &&
+    fullName.trim()
+  ) {
     return fullName.trim();
   }
 
-  return user.email?.split("@")[0] || "משתמשת";
+  return user.email?.split('@')[0] || 'משתמשת';
 }
 
 export default function Sidebar({
@@ -73,64 +79,31 @@ export default function Sidebar({
   onToggle,
   onNavigate,
 }: SidebarProps) {
-  const [user, setUser] = useState<User | null>(null);
 
-  const [isLoadingUser, setIsLoadingUser] = useState(true);
+  const {
+    user,
+    signOut,
+    isSigningOut,
+  } = useAuth();
 
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] =
+    useState(false);
 
-  const userSectionRef = useRef<HTMLDivElement>(null);
+  const userSectionRef =
+    useRef<HTMLDivElement>(null);
 
-  const userButtonRef = useRef<HTMLButtonElement>(null);
+  const userButtonRef =
+    useRef<HTMLButtonElement>(null);
 
   const userMenuId = useId();
 
-  const showAuthNavigation = import.meta.env.DEV;
+  const displayName = getDisplayName(user);
+
+  const isEditing =
+    activeScreen === 'edit-challenge';
 
   /* =========================================
-     Authentication state
-     ========================================= */
-
-  useEffect(() => {
-    let mounted = true;
-    let sessionChanged = false;
-
-    const unsubscribe = onAuthStateChange((_event, session) => {
-      if (!mounted) {
-        return;
-      }
-
-      sessionChanged = true;
-
-      setUser(session?.user ?? null);
-      setIsLoadingUser(false);
-    });
-
-    getSession()
-      .then((session) => {
-        if (mounted && !sessionChanged) {
-          setUser(session?.user ?? null);
-        }
-      })
-      .catch(() => {
-        if (mounted && !sessionChanged) {
-          setUser(null);
-        }
-      })
-      .finally(() => {
-        if (mounted) {
-          setIsLoadingUser(false);
-        }
-      });
-
-    return () => {
-      mounted = false;
-      unsubscribe();
-    };
-  }, []);
-
-  /* =========================================
-     Close user dropdown
+     User dropdown behavior
      ========================================= */
 
   useEffect(() => {
@@ -138,24 +111,36 @@ export default function Sidebar({
       return;
     }
 
-    function handleOutsideClick(event: PointerEvent) {
+    function handleOutsideClick(
+      event: PointerEvent
+    ) {
       const target = event.target;
 
-      if (target instanceof Node && !userSectionRef.current?.contains(target)) {
+      if (
+        target instanceof Node &&
+        !userSectionRef.current?.contains(target)
+      ) {
         setUserMenuOpen(false);
       }
     }
 
-    function handleFocusChange(event: FocusEvent) {
+    function handleFocusChange(
+      event: FocusEvent
+    ) {
       const target = event.target;
 
-      if (target instanceof Node && !userSectionRef.current?.contains(target)) {
+      if (
+        target instanceof Node &&
+        !userSectionRef.current?.contains(target)
+      ) {
         setUserMenuOpen(false);
       }
     }
 
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+    function handleEscape(
+      event: KeyboardEvent
+    ) {
+      if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
 
@@ -164,18 +149,36 @@ export default function Sidebar({
       }
     }
 
-    document.addEventListener("pointerdown", handleOutsideClick);
+    document.addEventListener(
+      'pointerdown',
+      handleOutsideClick
+    );
 
-    document.addEventListener("focusin", handleFocusChange);
+    document.addEventListener(
+      'focusin',
+      handleFocusChange
+    );
 
-    document.addEventListener("keydown", handleEscape);
+    document.addEventListener(
+      'keydown',
+      handleEscape
+    );
 
     return () => {
-      document.removeEventListener("pointerdown", handleOutsideClick);
+      document.removeEventListener(
+        'pointerdown',
+        handleOutsideClick
+      );
 
-      document.removeEventListener("focusin", handleFocusChange);
+      document.removeEventListener(
+        'focusin',
+        handleFocusChange
+      );
 
-      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener(
+        'keydown',
+        handleEscape
+      );
     };
   }, [userMenuOpen]);
 
@@ -185,116 +188,164 @@ export default function Sidebar({
 
   function handleNavigate(screen: AppScreen) {
     setUserMenuOpen(false);
+
     onNavigate(screen);
   }
 
   function handleToggle() {
     setUserMenuOpen(false);
+
     onToggle();
   }
 
-  const displayName = isLoadingUser ? "טוען..." : getDisplayName(user);
+  async function handleLogout() {
+    if (isSigningOut) {
+      return;
+    }
 
-  const isEditing = activeScreen === "edit-challenge";
+    await signOut();
+  }
 
   return (
     <aside
-      className={[styles.sidebar, collapsed ? styles.collapsed : ""]
-        .filter(Boolean)
-        .join(" ")}
+      className={[
+        styles.sidebar,
+        collapsed ? styles.collapsed : '',
+      ].filter(Boolean).join(' ')}
       dir="rtl"
       aria-label="תפריט ראשי"
     >
+
       {/* Brand */}
+
       <div className={styles.brand}>
+
         <BrandLogo
-          variant={collapsed ? "icon" : "full"}
+          variant={collapsed ? 'icon' : 'full'}
           size="medium"
           className={styles.brandLogo}
         />
+
       </div>
-      {/* User */}
-      <div ref={userSectionRef} className={styles.userSection}>
+
+      {/* Current user */}
+
+      <div
+        ref={userSectionRef}
+        className={styles.userSection}
+      >
+
         <Tooltip
           label={displayName}
           disabled={!collapsed || userMenuOpen}
           position="left"
         >
+
           <button
             ref={userButtonRef}
             type="button"
-            className={[styles.userButton, userMenuOpen ? styles.userOpen : ""]
-              .filter(Boolean)
-              .join(" ")}
-            aria-label={
-              showAuthNavigation ? `תפריט משתמש, ${displayName}` : displayName
+            className={[
+              styles.userButton,
+              userMenuOpen ? styles.userOpen : '',
+            ].filter(Boolean).join(' ')}
+            aria-label={`תפריט משתמש, ${displayName}`}
+            aria-expanded={userMenuOpen}
+            aria-controls={
+              userMenuOpen ? userMenuId : undefined
             }
-            aria-expanded={showAuthNavigation ? userMenuOpen : undefined}
-            aria-controls={userMenuOpen ? userMenuId : undefined}
-            disabled={!showAuthNavigation && (Boolean(user) || isLoadingUser)}
             onClick={() => {
-              if (showAuthNavigation) {
-                setUserMenuOpen((current) => !current);
-              } else {
-                handleNavigate("login");
-              }
+              setUserMenuOpen(
+                (current) => !current
+              );
             }}
           >
+
             <span className={styles.avatar}>
               <UserIcon />
             </span>
 
-            <span className={styles.userName}>{displayName}</span>
+            <span className={styles.userName}>
+              {displayName}
+            </span>
 
-            {!collapsed && showAuthNavigation && (
-              <span className={styles.userChevron} aria-hidden="true">
+            {!collapsed && (
+              <span
+                className={styles.userChevron}
+                aria-hidden="true"
+              >
                 <ChevronDownIcon />
               </span>
             )}
+
           </button>
+
         </Tooltip>
 
-        {/* Temporary authentication navigation */}
+        {/* User menu */}
 
-        {showAuthNavigation && userMenuOpen && (
+        {userMenuOpen && (
+
           <div
             id={userMenuId}
             className={styles.userDropdown}
             role="group"
             aria-label="אפשרויות משתמש"
           >
-            <button
-              type="button"
-              className={styles.dropdownItem}
-              onClick={() => handleNavigate("login")}
-            >
-              <LoginIcon />
-              <span>התחברות</span>
-            </button>
 
             <button
               type="button"
-              className={styles.dropdownItem}
-              onClick={() => handleNavigate("register")}
+              className={[
+                styles.dropdownItem,
+                styles.logoutItem,
+              ].join(' ')}
+              onClick={handleLogout}
+              disabled={isSigningOut}
+              aria-busy={isSigningOut}
             >
-              <RegisterIcon />
-              <span>הרשמה</span>
+
+              <LogoutIcon />
+
+              <span>
+                {isSigningOut
+                  ? 'מתנתקים...'
+                  : 'התנתקות'}
+              </span>
+
             </button>
+
           </div>
+
         )}
+
       </div>
+
       {/* Divider */}
+
       <div className={styles.divider} />
+
       {/* Navigation */}
-      <nav className={styles.navigation} aria-label="ניווט במערכת">
+
+      <nav
+        className={styles.navigation}
+        aria-label="ניווט במערכת"
+      >
+
         {navigationItems.map((item) => {
-          const showEdit = item.id === "create-challenge" && isEditing;
 
-          const Icon = showEdit ? EditIcon : item.icon;
+          const showEdit =
+            item.id === 'create-challenge' &&
+            isEditing;
 
-          const label = showEdit ? "עריכת אתגר" : item.label;
+          const Icon = showEdit
+            ? EditIcon
+            : item.icon;
 
-          const isActive = activeScreen === item.id || showEdit;
+          const label = showEdit
+            ? 'עריכת אתגר'
+            : item.label;
+
+          const isActive =
+            activeScreen === item.id || showEdit;
 
           return (
             <Tooltip
@@ -303,27 +354,42 @@ export default function Sidebar({
               disabled={!collapsed || userMenuOpen}
               position="left"
             >
+
               <button
                 type="button"
-                className={[styles.navItem, isActive ? styles.active : ""]
-                  .filter(Boolean)
-                  .join(" ")}
+                className={[
+                  styles.navItem,
+                  isActive ? styles.active : '',
+                ].filter(Boolean).join(' ')}
                 aria-label={label}
-                aria-current={isActive ? "page" : undefined}
-                onClick={() => handleNavigate(item.id)}
+                aria-current={
+                  isActive ? 'page' : undefined
+                }
+                onClick={() => {
+                  handleNavigate(item.id);
+                }}
               >
+
                 <span className={styles.navIcon}>
                   <Icon />
                 </span>
 
-                <span className={styles.navLabel}>{label}</span>
+                <span className={styles.navLabel}>
+                  {label}
+                </span>
+
               </button>
+
             </Tooltip>
           );
         })}
+
       </nav>
+
       {/* Bottom section */}
+
       <div className={styles.bottomSection}>
+
         <div className={styles.divider} />
 
         <Tooltip
@@ -331,21 +397,33 @@ export default function Sidebar({
           disabled={!collapsed || userMenuOpen}
           position="left"
         >
+
           <button
             type="button"
             className={styles.toggleButton}
             onClick={handleToggle}
             aria-expanded={!collapsed}
-            aria-label={collapsed ? "הרחבת התפריט" : "כיווץ התפריט"}
+            aria-label={
+              collapsed
+                ? 'הרחבת התפריט'
+                : 'כיווץ התפריט'
+            }
           >
+
             <span className={styles.toggleIcon}>
               <CollapseIcon />
             </span>
 
-            <span className={styles.toggleLabel}>כיווץ התפריט</span>
+            <span className={styles.toggleLabel}>
+              כיווץ התפריט
+            </span>
+
           </button>
+
         </Tooltip>
+
       </div>
+
     </aside>
   );
 }
