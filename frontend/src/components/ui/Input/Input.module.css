@@ -65,6 +65,16 @@
   background: var(--color-surface-muted);
 }
 
+.control:-webkit-autofill,
+.control:-webkit-autofill:hover,
+.control:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-primary);
+  box-shadow:
+    0 0 0 1000px var(--color-surface-raised) inset,
+    var(--shadow-input-inset);
+  caret-color: var(--color-text-primary);
+}
+
 .controlError {
   border-color: var(--color-error);
 }

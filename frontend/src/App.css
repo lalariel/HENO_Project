@@ -1,7 +1,6 @@
 .app-page {
   min-block-size: 100vh;
   padding-block: var(--space-10);
-  background: var(--gradient-page-dreamy);
 }
 
 .app-container {

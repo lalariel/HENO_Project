@@ -3,7 +3,12 @@ import DeleteChallenge from './components/DeleteChallenge'
 import CreateChallenge from './components/CreateChallenge'
 import GetChallenges from './components/GetChallenges'
 import UpdateChallenge from './components/UpdateChallenge'
-import { BrandLogo, Button, Card } from './components/ui'
+import {
+  AppBackground,
+  BrandLogo,
+  Button,
+  Card,
+} from './components/ui'
 import './App.css'
 
 const API_URL =
@@ -33,8 +38,9 @@ function App() {
   }
 
   return (
-    <main className="app-page" dir="rtl">
-      <div className="app-container">
+    <AppBackground variant="workspace">
+      <main className="app-page" dir="rtl">
+        <div className="app-container">
         <header className="app-header">
           <BrandLogo variant="full" size="large" />
           <p>ניהול אתגרים ובדיקת תשתית</p>
@@ -89,8 +95,9 @@ function App() {
             {message}
           </p>
         </Card>
-      </div>
-    </main>
+        </div>
+      </main>
+    </AppBackground>
   )
 }
 

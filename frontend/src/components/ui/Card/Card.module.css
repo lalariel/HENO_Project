@@ -11,12 +11,13 @@
 
 .default {
   background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .elevated {
   border-color: transparent;
   background: var(--color-surface-raised);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-xl);
 }
 
 .outlined {
@@ -28,14 +29,14 @@
 .glass {
   border-color: var(--color-glass-border);
   background: var(--color-glass);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   backdrop-filter: blur(12px);
 }
 
 .auth {
   border-color: var(--color-glass-border);
   border-radius: var(--card-auth-radius);
-  background: var(--color-glass);
+  background: var(--color-glass-auth);
   box-shadow: var(--shadow-xl);
   backdrop-filter: blur(14px);
 }

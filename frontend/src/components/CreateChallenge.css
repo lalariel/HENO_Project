@@ -1,5 +1,6 @@
 .create-challenge {
-  inline-size: 100%;
+  inline-size: min(100%, 960px);
+  margin-inline: auto;
   direction: rtl;
   text-align: start;
 }

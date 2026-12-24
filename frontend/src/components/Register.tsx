@@ -2,8 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { signUp } from '../services/authService';
-import { BrandLogo, Button, Card, Input } from './ui';
-import AuthLandscape from './auth/AuthLandscape';
+import { AuthLayout, BrandLogo, Button, Card, Input } from './ui';
 import './Register.css';
 
 interface RegisterProps {
@@ -199,9 +198,7 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
   };
 
   return (
-    <main className="register-page" dir="rtl">
-      <AuthLandscape />
-
+    <AuthLayout className="register-page">
       <div className="register-form-area">
         <Card
           as="section"
@@ -333,7 +330,7 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
           </p>
         </Card>
       </div>
-    </main>
+    </AuthLayout>
   );
 }
 

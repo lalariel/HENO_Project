@@ -1,16 +1,18 @@
 .register-page {
-  display: grid;
-  grid-template-columns: minmax(0, 55%) minmax(0, 45%);
-  min-block-size: 100vh;
-  background: var(--gradient-page-dreamy);
-  direction: ltr;
+  min-block-size: 100dvh;
 }
 
 .register-form-area {
   display: grid;
   place-items: center;
-  padding: var(--space-8) var(--space-6);
-  direction: rtl;
+  inline-size: 100%;
+  padding-block: var(--space-6);
+}
+
+.register-form-area > section {
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
 }
 
 .register-title {
@@ -40,13 +42,14 @@
 }
 
 .register-message-area {
-  min-height: 1.25em;
+  min-block-size: 2.75rem;
   margin-block-start: calc(-1 * var(--space-2));
   font-size: var(--font-size-helper);
 }
 
 .register-message {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .register-message-error {
@@ -64,11 +67,7 @@
 }
 
 @media (max-width: 768px) {
-  .register-page {
-    grid-template-columns: 1fr;
-  }
-
   .register-form-area {
-    padding: var(--space-6) var(--space-4);
+    padding-block: var(--space-4);
   }
 }

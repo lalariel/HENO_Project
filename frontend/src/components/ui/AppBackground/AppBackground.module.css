@@ -1,0 +1,60 @@
+.background {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 100dvh;
+  overflow: clip;
+}
+
+.image {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% center;
+  user-select: none;
+}
+
+.auth {
+  background: var(--gradient-page-dreamy);
+}
+
+.workspace {
+  background: var(--gradient-page-dreamy);
+}
+
+.workspace .image {
+  filter: blur(16px) saturate(0.82);
+  transform: scale(1.04);
+}
+
+.workspace::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--gradient-workspace-overlay);
+  content: '';
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  min-block-size: 100dvh;
+}
+
+@media (max-width: 768px) {
+  .auth .image {
+    object-position: 43% center;
+  }
+
+  .workspace .image {
+    object-position: 45% center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace .image {
+    filter: blur(12px) saturate(0.82);
+  }
+}

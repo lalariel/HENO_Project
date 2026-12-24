@@ -7,11 +7,30 @@ g{transform-origin:54px 66px;animation:spin 1.3s linear infinite}g:last-child{an
 @keyframes land{from{transform:translate(70px,-65px)}80%{transform:translate(-2px,2px)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){g,#hit:target{animation:none}}
 </style>
-<circle cx="54" cy="66" r="48" fill="white"/>
-<circle cx="54" cy="66" r="43" fill="none" stroke="#ff781d" stroke-width="10"/>
-<circle cx="54" cy="66" r="25" fill="none" stroke="#ff781d" stroke-width="10"/>
-<circle cx="54" cy="66" r="13" fill="#ff781d"/>
-<g id="hit"><path d="M54 66L102 5 106 20 118 27Z" fill="#4035ef"/><path d="M54 66L106 20 102 5 92 32 118 27Z" fill="#211996"/></g>
-<g><circle cx="54" cy="66" r="43" stroke="#ffd166" stroke-width="10" stroke-dasharray="49 260" fill="none"/></g>
-<g><circle cx="54" cy="66" r="25" stroke="#ffd166" stroke-width="10" stroke-dasharray="29 160" fill="none"/></g>
+<defs>
+<radialGradient id="target-orange" cx=".35" cy=".25" r=".8">
+<stop offset="0" stop-color="#ffb59e"/>
+<stop offset=".45" stop-color="#ff8533"/>
+<stop offset="1" stop-color="#c84f13"/>
+</radialGradient>
+<linearGradient id="target-sun" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#fff2cc"/>
+<stop offset="1" stop-color="#ffd166"/>
+</linearGradient>
+<linearGradient id="paper-indigo" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#c4b5fd"/>
+<stop offset=".55" stop-color="#5145cd"/>
+<stop offset="1" stop-color="#3730e8"/>
+</linearGradient>
+<filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
+<feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#211747" flood-opacity=".18"/>
+</filter>
+</defs>
+<circle cx="54" cy="66" r="48" fill="white" filter="url(#soft-shadow)"/>
+<circle cx="54" cy="66" r="43" fill="none" stroke="url(#target-orange)" stroke-width="10"/>
+<circle cx="54" cy="66" r="25" fill="none" stroke="url(#target-orange)" stroke-width="10"/>
+<circle cx="54" cy="66" r="13" fill="url(#target-orange)"/>
+<g id="hit"><path d="M54 66L102 5 106 20 118 27Z" fill="url(#paper-indigo)"/><path d="M54 66L106 20 102 5 92 32 118 27Z" fill="#211996"/></g>
+<g><circle cx="54" cy="66" r="43" stroke="url(#target-sun)" stroke-width="10" stroke-dasharray="49 260" fill="none"/></g>
+<g><circle cx="54" cy="66" r="25" stroke="url(#target-sun)" stroke-width="10" stroke-dasharray="29 160" fill="none"/></g>
 </svg>
