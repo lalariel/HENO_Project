@@ -33,12 +33,78 @@
   backdrop-filter: blur(12px);
 }
 
+/* Authentication glass card */
+
 .auth {
-  border-color: var(--color-glass-border);
+  position: relative;
+
+  border: 1px solid rgba(255, 255, 255, 0.78);
+
   border-radius: var(--card-auth-radius);
-  background: var(--color-glass-auth);
-  box-shadow: var(--shadow-xl);
-  backdrop-filter: blur(14px);
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.82),
+    rgba(255, 252, 255, 0.68)
+  );
+
+  backdrop-filter: blur(18px) saturate(115%);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+
+  box-shadow:
+    0 12px 32px rgba(64, 42, 120, 0.12),
+    0 4px 12px rgba(64, 42, 120, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  transform: translateY(0);
+
+transition:
+  transform 320ms cubic-bezier(0.22, 1.35, 0.36, 1),
+  box-shadow 280ms ease,
+  border-color 280ms ease;
+}
+
+/* Hover */
+
+@media (hover: hover) and (pointer: fine) {
+  .auth:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(
+      in srgb,
+      var(--color-primary) 38%,
+      transparent
+    );
+
+    box-shadow:
+      0 24px 55px rgba(75, 49, 175, 0.20),
+      0 10px 24px rgba(75, 49, 175, 0.10),
+      0 0 0 3px rgba(99, 78, 226, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+}
+
+/* Active form */
+
+.auth:focus-within {
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 45%,
+    transparent
+  );
+
+  box-shadow:
+    0 20px 48px rgba(75, 49, 175, 0.17),
+    0 8px 20px rgba(75, 49, 175, 0.08),
+    0 0 0 3px rgba(99, 78, 226, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .auth {
+    transition: none;
+  }
 }
 
 .paddingSmall {
@@ -114,5 +180,44 @@
 @media (prefers-reduced-motion: reduce) {
   .card {
     backdrop-filter: none;
+  }
+}
+
+/* Authentication card */
+
+.auth.paddingLarge {
+  padding-block: var(
+    --auth-card-padding-block,
+    var(--space-8)
+  );
+
+  padding-inline: var(
+    --auth-card-padding-inline,
+    var(--space-8)
+  );
+}
+
+.auth .headerRow {
+  margin-block-end: var(
+    --auth-header-gap,
+    var(--space-5)
+  );
+}
+
+.auth .headerContent {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.auth .body {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth,
+  .auth:hover {
+    transform: none;
+    transition: none;
   }
 }

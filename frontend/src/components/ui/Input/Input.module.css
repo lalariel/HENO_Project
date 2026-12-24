@@ -2,7 +2,9 @@
 .fieldFullWidth {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+
+  gap: var(--auth-field-gap, var(--space-2));
+
   min-inline-size: 0;
 }
 
@@ -27,8 +29,9 @@
 
 .control {
   inline-size: 100%;
-  min-block-size: var(--size-input-height);
-  padding-block: var(--space-3);
+  min-block-size: var(--auth-input-height, var(--size-input-height));
+
+  padding-block: var(--auth-input-padding-block, var(--space-3));
   padding-inline: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--input-radius);
@@ -90,11 +93,15 @@
 }
 
 .hasStartIcon {
-  padding-inline-start: calc(var(--space-4) + var(--size-icon-medium) + var(--space-2));
+  padding-inline-start: calc(
+    var(--space-4) + var(--size-icon-medium) + var(--space-2)
+  );
 }
 
 .hasEndAction {
-  padding-inline-end: calc(var(--space-4) + var(--size-icon-medium) + var(--space-2));
+  padding-inline-end: calc(
+    var(--space-4) + var(--size-icon-medium) + var(--space-2)
+  );
 }
 
 .startIcon,

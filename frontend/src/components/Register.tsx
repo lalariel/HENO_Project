@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import type { FormEvent } from 'react';
-import type { Session } from '@supabase/supabase-js';
-import { signUp } from '../services/authService';
-import { AuthLayout, BrandLogo, Button, Card, Input } from './ui';
-import './Register.css';
+import { useState } from "react";
+import type { FormEvent } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { signUp } from "../services/authService";
+import { AuthLayout, Button, Card, Input } from "./ui";
+import AuthHeader from "./auth/AuthHeader";
+import './auth/AuthForm.css';
 
 interface RegisterProps {
   onSuccess?: (session: Session) => void;
@@ -16,7 +17,7 @@ function MailIcon() {
       <rect x="3" y="5" width="18" height="14" rx="3" />
       <path d="m5 8 7 5 7-5" />
     </svg>
-  )
+  );
 }
 
 function LockIcon() {
@@ -25,58 +26,63 @@ function LockIcon() {
       <rect x="5" y="10" width="14" height="11" rx="3" />
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
     </svg>
-  )
+  );
 }
 
 function getAuthErrorMessage(error: unknown): string {
   const details =
-    typeof error === 'object' && error !== null
+    typeof error === "object" && error !== null
       ? (error as { code?: unknown; status?: unknown; message?: unknown })
       : {};
-  const code = typeof details.code === 'string' ? details.code.toLowerCase() : '';
-  const status = typeof details.status === 'number' ? details.status : undefined;
-  const message = typeof details.message === 'string' ? details.message.toLowerCase() : '';
+  const code =
+    typeof details.code === "string" ? details.code.toLowerCase() : "";
+  const status =
+    typeof details.status === "number" ? details.status : undefined;
+  const message =
+    typeof details.message === "string" ? details.message.toLowerCase() : "";
 
   if (
-    code === 'user_already_exists' ||
-    code === 'email_exists' ||
-    message.includes('already registered') ||
-    message.includes('already exists')
+    code === "user_already_exists" ||
+    code === "email_exists" ||
+    message.includes("already registered") ||
+    message.includes("already exists")
   ) {
-    return 'כבר קיים חשבון עם כתובת האימייל הזו.';
+    return "כבר קיים חשבון עם כתובת האימייל הזו.";
   }
 
   if (
-    code === 'weak_password' ||
-    (message.includes('password') &&
-      (message.includes('short') || message.includes('at least') || message.includes('weak')))
+    code === "weak_password" ||
+    (message.includes("password") &&
+      (message.includes("short") ||
+        message.includes("at least") ||
+        message.includes("weak")))
   ) {
-    return 'הסיסמה חלשה מדי. בחרו סיסמה בת 6 תווים לפחות.';
+    return "הסיסמה חלשה מדי. בחרו סיסמה בת 6 תווים לפחות.";
   }
 
   if (
-    code === 'validation_failed' ||
-    code === 'email_address_invalid' ||
-    message.includes('invalid email') ||
-    message.includes('unable to validate email') ||
-    (message.includes('email address') && message.includes('invalid'))
+    code === "validation_failed" ||
+    code === "email_address_invalid" ||
+    message.includes("invalid email") ||
+    message.includes("unable to validate email") ||
+    (message.includes("email address") && message.includes("invalid"))
   ) {
-    return 'כתובת האימייל אינה תקינה.';
+    return "כתובת האימייל אינה תקינה.";
   }
 
   if (
     status === 429 ||
-    message.includes('rate limit') ||
-    message.includes('too many requests')
+    message.includes("rate limit") ||
+    message.includes("too many requests")
   ) {
-    return 'בוצעו יותר מדי ניסיונות. נסו שוב בעוד מספר דקות.';
+    return "בוצעו יותר מדי ניסיונות. נסו שוב בעוד מספר דקות.";
   }
 
   if (isNetworkError(error)) {
-    return 'לא ניתן להתחבר לשרת כרגע. בדקו את החיבור לאינטרנט ונסו שוב.';
+    return "לא ניתן להתחבר לשרת כרגע. בדקו את החיבור לאינטרנט ונסו שוב.";
   }
 
-  return 'ההרשמה נכשלה. נסו שוב.';
+  return "ההרשמה נכשלה. נסו שוב.";
 }
 
 function isNetworkError(error: unknown): boolean {
@@ -84,29 +90,29 @@ function isNetworkError(error: unknown): boolean {
     return true;
   }
 
-  if (typeof error !== 'object' || error === null || !('message' in error)) {
+  if (typeof error !== "object" || error === null || !("message" in error)) {
     return false;
   }
 
   const message = error.message;
   return (
-    typeof message === 'string' &&
+    typeof message === "string" &&
     /fetch|network|connection|internet|load failed/i.test(message)
   );
 }
 
 function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const clearMessages = () => {
-    setErrorMessage('');
-    setSuccessMessage('');
+    setErrorMessage("");
+    setSuccessMessage("");
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -117,37 +123,37 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
     const trimmedEmail = email.trim();
 
     if (!trimmedFullName) {
-      setErrorMessage('הקלידו שם מלא.');
+      setErrorMessage("הקלידו שם מלא.");
       return;
     }
 
     if (trimmedFullName.length < 2) {
-      setErrorMessage('השם המלא חייב להכיל לפחות 2 תווים.');
+      setErrorMessage("השם המלא חייב להכיל לפחות 2 תווים.");
       return;
     }
 
     if (!trimmedEmail) {
-      setErrorMessage('הקלידו כתובת אימייל.');
+      setErrorMessage("הקלידו כתובת אימייל.");
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setErrorMessage('כתובת האימייל אינה תקינה.');
+      setErrorMessage("כתובת האימייל אינה תקינה.");
       return;
     }
 
     if (!password) {
-      setErrorMessage('הקלידו סיסמה.');
+      setErrorMessage("הקלידו סיסמה.");
       return;
     }
 
     if (password.length < 6) {
-      setErrorMessage('הסיסמה חייבת להכיל לפחות 6 תווים.');
+      setErrorMessage("הסיסמה חייבת להכיל לפחות 6 תווים.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setErrorMessage('הסיסמאות אינן תואמות.');
+      setErrorMessage("הסיסמאות אינן תואמות.");
       return;
     }
 
@@ -172,56 +178,46 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
       return;
     }
 
-    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      setErrorMessage('כבר קיים חשבון עם כתובת האימייל הזו.');
+    if (
+      data.user &&
+      Array.isArray(data.user.identities) &&
+      data.user.identities.length === 0
+    ) {
+      setErrorMessage("כבר קיים חשבון עם כתובת האימייל הזו.");
       return;
     }
 
     if (data.session) {
-      setSuccessMessage('ההרשמה בוצעה בהצלחה!');
-      setPassword('');
-      setConfirmPassword('');
+      setSuccessMessage("ההרשמה בוצעה בהצלחה!");
+      setPassword("");
+      setConfirmPassword("");
       onSuccess?.(data.session);
       return;
     }
 
     if (data.user) {
       setSuccessMessage(
-        'ההרשמה בוצעה בהצלחה! נשלח אימייל לאימות החשבון — בדקו את תיבת הדואר לפני ההתחברות.',
+        "ההרשמה בוצעה בהצלחה! נשלח אימייל לאימות החשבון — בדקו את תיבת הדואר לפני ההתחברות.",
       );
-      setPassword('');
-      setConfirmPassword('');
+      setPassword("");
+      setConfirmPassword("");
       return;
     }
 
-    setErrorMessage('ההרשמה נכשלה. נסו שוב.');
+    setErrorMessage("ההרשמה נכשלה. נסו שוב.");
   };
 
   return (
-    <AuthLayout className="register-page">
-      <div className="register-form-area">
+    <AuthLayout>
+      <div className="auth-form-area">
         <Card
           as="section"
           variant="auth"
           padding="lg"
           aria-labelledby="register-title"
-          header={
-            <>
-              <BrandLogo
-                variant="full"
-                size="medium"
-                className="register-brand"
-              />
-              <h1 className="register-title" id="register-title">
-                האתגר שלך מתחיל כאן
-              </h1>
-              <p className="register-description">
-                ביחד קל יותר להגיע רחוק
-              </p>
-            </>
-          }
+          header={<AuthHeader mode="register" />}
         >
-          <form className="register-form" onSubmit={handleSubmit} noValidate>
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <Input
               id="register-full-name"
               name="fullName"
@@ -293,14 +289,20 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
               fullWidth
             />
 
-            <div className="register-message-area" aria-live="polite">
+            <div className="auth-message-area" aria-live="polite">
               {errorMessage && (
-                <p className="register-message register-message-error" role="alert">
+                <p
+                  className="auth-message auth-message-error"
+                  role="alert"
+                >
                   {errorMessage}
                 </p>
               )}
               {successMessage && (
-                <p className="register-message register-message-success" role="status">
+                <p
+                  className="auth-message auth-message-success"
+                  role="status"
+                >
                   {successMessage}
                 </p>
               )}
@@ -317,8 +319,8 @@ function Register({ onSuccess, onSwitchToLogin }: RegisterProps) {
             </Button>
           </form>
 
-          <p className="register-login-prompt">
-            כבר יש לכם חשבון?{' '}
+          <p className="auth-switch-prompt">
+            כבר יש לכם חשבון?{" "}
             <Button
               variant="link"
               type="button"

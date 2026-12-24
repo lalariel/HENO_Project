@@ -1,50 +1,51 @@
-.register-page {
-  min-block-size: 100dvh;
-}
-
 .register-form-area {
   display: grid;
   place-items: center;
+
   inline-size: 100%;
-  padding-block: var(--space-6);
+  min-inline-size: 0;
+
+  box-sizing: border-box;
 }
 
 .register-form-area > section {
   inline-size: 100%;
   min-inline-size: 0;
+
   box-sizing: border-box;
 }
 
-.register-title {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-h2);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-heading);
-  text-align: start;
-}
-
-.register-description {
-  margin-block-start: var(--space-2);
-  color: var(--color-text-secondary);
-  text-align: start;
-}
-
-.register-brand {
-  margin-block-end: var(--space-6);
-  max-inline-size: 16rem;
-}
+/* Registration form */
 
 .register-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  gap: var(--auth-form-gap, 16px);
 }
 
+/* Status messages */
+
 .register-message-area {
-  min-block-size: 2.75rem;
-  margin-block-start: calc(-1 * var(--space-2));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  min-block-size: var(
+    --auth-message-height,
+    24px
+  );
+
+  margin: 0;
+
   font-size: var(--font-size-helper);
+  line-height: 1.4;
 }
 
 .register-message {
@@ -60,14 +61,26 @@
   color: var(--color-text-success);
 }
 
+/* Footer */
+
 .register-login-prompt {
-  margin-block-start: var(--space-6);
+  margin: 0;
+
+  margin-block-start: var(
+    --auth-footer-gap,
+    16px
+  );
+
   color: var(--color-text-secondary);
+
+  font-size: 15px;
+  line-height: 1.4;
+
   text-align: center;
 }
 
-@media (max-width: 768px) {
-  .register-form-area {
-    padding-block: var(--space-4);
+@media (max-width: 430px) {
+  .register-login-prompt {
+    font-size: 14px;
   }
 }

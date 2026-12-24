@@ -56,7 +56,11 @@
 }
 
 .large {
-  min-block-size: var(--size-button-height-large);
+  min-block-size: var(
+    --auth-button-height,
+    var(--size-button-height-large)
+  );
+
   padding-inline: var(--space-8);
 }
 

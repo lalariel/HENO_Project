@@ -20,6 +20,19 @@
   background: var(--gradient-page-dreamy);
 }
 
+.auth .image {
+  position: fixed;
+  inset: 0;
+
+  inline-size: 100%;
+  block-size: 100dvh;
+
+  object-fit: cover;
+  object-position: center 35%;
+
+  pointer-events: none;
+}
+
 .workspace {
   background: var(--gradient-page-dreamy);
 }
