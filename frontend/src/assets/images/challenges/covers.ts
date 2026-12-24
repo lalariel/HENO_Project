@@ -5,6 +5,7 @@ const images = import.meta.glob<string>('./*.{webp,png,jpg,jpeg,svg}', {
 })
 
 const categories: Record<string, string> = {
+  'בריאות ותזונה': 'health', 'ספורט וכושר': 'fitness', 'לימודים ולמידה': 'learning',
   בריאות: 'health', תזונה: 'health', ספורט: 'fitness', כושר: 'fitness',
   'כושר גופני': 'fitness', לימודים: 'learning', למידה: 'learning',
   יצירתיות: 'creativity', יצירה: 'creativity',
