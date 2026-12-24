@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { getSession, onAuthStateChange, signOut } from './services/authService'
-import DeleteChallenge from './components/DeleteChallenge'
 import CreateChallenge from './components/CreateChallenge'
 import GetChallenges from './components/GetChallenges'
 import UpdateChallenge from './components/UpdateChallenge'
@@ -229,10 +228,6 @@ function App() {
 
         <section style={cardStyle}>
           <UpdateChallenge />
-        </section>
-
-        <section style={cardStyle}>
-          <DeleteChallenge />
         </section>
 
         <section style={{ ...cardStyle, backgroundColor: '#f8fafc', textAlign: 'center' }}>
