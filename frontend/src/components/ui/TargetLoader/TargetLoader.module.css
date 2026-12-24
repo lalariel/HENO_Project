@@ -1,38 +1,4 @@
-.loader {
-  display: block;
-  inline-size: 6rem;
-  block-size: 6rem;
-  object-fit: contain;
-  object-position: center;
-  user-select: none;
-}
-
-.animated {
-  animation: loader-enter var(--duration-normal) var(--ease-out);
-}
-
-.static {
-  filter: saturate(0.92);
-}
-
-.error {
-  filter: saturate(0.72);
-}
-
-@keyframes loader-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animated {
-    animation: none;
-  }
-}
+.loader { display:block; inline-size:7rem; block-size:7rem; object-fit:contain; user-select:none }
+.animated { filter:drop-shadow(0 5px 4px #34196124) }
+.static { filter:saturate(.96) }
+.error { filter:saturate(.65) }

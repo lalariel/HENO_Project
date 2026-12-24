@@ -23,35 +23,12 @@
   --sidebar-width: var(--sidebar-collapsed-width);
 }
 
-.noSidebar {
-  --sidebar-reserved-space: 0px;
-}
-
-.content {
+ .content {
   min-inline-size: 0;
   min-block-size: 100dvh;
-}
-
-/* Reserve space for the sidebar */
-
-.layout:not(.authLayout) .content {
-  padding-inline-start: var(
-    --sidebar-reserved-space
-  );
-
+  padding-inline-start: var(--sidebar-reserved-space);
   box-sizing: border-box;
-
-  transition:
-    padding-inline-start 300ms
-    cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Authentication screens */
-
-.authLayout .content {
-  --auth-sidebar-space: var(
-    --sidebar-reserved-space
-  );
+  transition: padding-inline-start 300ms cubic-bezier(.22,1,.36,1);
 }
 
 /* Mobile navigation */

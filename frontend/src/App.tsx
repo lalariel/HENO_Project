@@ -45,6 +45,10 @@ function getInitialScreen(): AppScreen {
     window.location.search
   ).get('screen');
 
+  if (!screen && (new URLSearchParams(window.location.search).has('code') ||
+    new URLSearchParams(window.location.hash.slice(1)).has('access_token'))) {
+    return 'discover';
+  }
   switch (screen) {
     case 'login':
     case 'register':
@@ -61,7 +65,7 @@ function getInitialScreen(): AppScreen {
       return 'my-challenges';
 
     default:
-      return 'discover';
+      return 'login';
   }
 }
 
@@ -194,13 +198,7 @@ function App() {
     activeScreen === 'login' ||
     activeScreen === 'register';
 
-  const currentScreen: AppScreen = session
-    ? isAuthScreen
-      ? 'discover'
-      : activeScreen
-    : activeScreen === 'register'
-      ? 'register'
-      : 'login';
+  const currentScreen: AppScreen = (isAuthScreen || session) ? activeScreen : 'login';
 
   useEffect(() => {
     if (isAuthLoading || authError) {
@@ -244,9 +242,9 @@ function App() {
   ) {
     setSession(nextSession);
     setAuthError('');
-    setActiveScreen('discover');
-
-    updateScreenUrl('discover', true);
+    const destination = activeScreen === 'register' ? 'discover' : 'my-challenges';
+    setActiveScreen(destination);
+    updateScreenUrl(destination, true);
 
     window.scrollTo({
       top: 0,
@@ -366,7 +364,7 @@ function App() {
      Public authentication screens
      ========================================= */
 
-  if (!session) {
+  if (!session || isAuthScreen) {
     return (
       <AuthPage
         mode={
@@ -385,58 +383,19 @@ function App() {
      ========================================= */
 
   function renderScreen() {
-    switch (currentScreen) {
-
-      case 'my-challenges':
-        return (
-          <div className="workspace-container">
-            <GetChallenges />
-          </div>
-        );
-
-      case 'create-challenge':
-        return (
-          <div className="workspace-container">
-            <CreateChallenge />
-          </div>
-        );
-
-      case 'edit-challenge':
-        return (
-          <Card
-            variant="glass"
-            padding="lg"
-            className="workspace-placeholder"
-          >
-
-            <h1>עריכת אתגר</h1>
-
-            <p>
-              אפשרות העריכה תתווסף בהמשך.
-            </p>
-
-          </Card>
-        );
-
-      case 'discover':
-      default:
-        return (
-          <Card
-            variant="glass"
-            padding="lg"
-            className="workspace-placeholder"
-          >
-
-            <h1>גילוי אתגרים</h1>
-
-            <p>
-              כאן תוכלו לגלות אתגרים חדשים
-              ולהצטרף למסע הבא שלכם.
-            </p>
-
-          </Card>
-        );
+    if (currentScreen === 'create-challenge') {
+      return <CreateChallenge />;
     }
+    if (currentScreen === 'edit-challenge') {
+      return <p>אפשרות העריכה תתווסף בהמשך.</p>;
+    }
+    return (
+      <GetChallenges
+        key={currentScreen}
+        discover={currentScreen === 'discover'}
+        onCreate={() => navigateTo('create-challenge')}
+      />
+    );
   }
 
   return (
@@ -449,13 +408,12 @@ function App() {
       }}
     >
 
+      <AppBackground variant="workspace">
       <AppLayout
         key={session.user.id}
         activeScreen={currentScreen}
         onNavigate={navigateTo}
       >
-
-        <AppBackground variant="workspace">
 
           <main
             className="workspace-page"
@@ -475,9 +433,8 @@ function App() {
 
           </main>
 
-        </AppBackground>
-
       </AppLayout>
+      </AppBackground>
 
     </AuthContext.Provider>
   );

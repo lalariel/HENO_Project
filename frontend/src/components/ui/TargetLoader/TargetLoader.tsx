@@ -3,6 +3,7 @@ import {
   type ImgHTMLAttributes,
 } from 'react'
 import loader from '../../../assets/brand/target-loader.svg'
+import hit from '../../../assets/brand/target-hit.svg'
 import targetIcon from '../../../assets/brand/challenge-target-icon.png'
 import styles from './TargetLoader.module.css'
 
@@ -34,7 +35,7 @@ export const TargetLoader = forwardRef<
     const isAnimated = state === 'loading' || state === 'success'
     const source =
       state === 'success'
-        ? `${loader}#hit`
+        ? hit
         : state === 'loading'
           ? loader
           : targetIcon

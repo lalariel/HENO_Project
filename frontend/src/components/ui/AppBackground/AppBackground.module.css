@@ -38,7 +38,7 @@
 }
 
 .workspace .image {
-  filter: blur(16px) saturate(0.82);
+  filter: blur(9px) saturate(1.07);
   transform: scale(1.04);
 }
 
@@ -46,7 +46,8 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--gradient-workspace-overlay);
+  background: radial-gradient(ellipse at 12% 68%, #ffb87552, transparent 45%),
+    linear-gradient(130deg, #ece4ff88, #fff7fbb0 55%, #e8dcff99);
   content: '';
 }
 
@@ -63,11 +64,5 @@
 
   .workspace .image {
     object-position: 45% center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .workspace .image {
-    filter: blur(12px) saturate(0.82);
   }
 }

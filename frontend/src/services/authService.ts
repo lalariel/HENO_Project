@@ -21,6 +21,7 @@ export function signUp({
     email,
     password,
     options: {
+      emailRedirectTo: new URL('/?screen=discover', window.location.origin).href,
       data: {
         full_name: fullName,
       },
