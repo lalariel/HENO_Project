@@ -1,0 +1,215 @@
+.field,
+.fieldFullWidth {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--auth-field-gap, var(--space-2));
+
+  min-inline-size: 0;
+}
+
+.fieldFullWidth {
+  inline-size: 100%;
+}
+
+.label {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-heading);
+  text-align: start;
+}
+
+.controlWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.control {
+  inline-size: 100%;
+  min-block-size: var(--auth-input-height, var(--size-input-height));
+
+  padding-block: var(--auth-input-padding-block, var(--space-3));
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--input-radius);
+  background: var(--input-background);
+  color: var(--input-text);
+  box-shadow: var(--shadow-input-inset);
+  font-family: var(--font-family-rubik);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard);
+}
+
+.control:hover:not(:disabled):not(:read-only) {
+  border-color: var(--color-border-hover);
+}
+
+.control:focus-visible {
+  border-color: var(--color-border-focus);
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus);
+}
+
+.control:disabled {
+  background: var(--color-disabled);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+.control:read-only {
+  background: var(--color-surface-muted);
+}
+
+.control:-webkit-autofill,
+.control:-webkit-autofill:hover,
+.control:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-primary);
+  box-shadow:
+    0 0 0 1000px var(--color-surface-raised) inset,
+    var(--shadow-input-inset);
+  caret-color: var(--color-text-primary);
+}
+
+.controlError {
+  border-color: var(--color-error);
+}
+
+.controlError:focus-visible {
+  border-color: var(--color-error);
+  outline-color: var(--color-error);
+}
+
+.controlMultiline {
+  min-block-size: 7.5rem;
+  resize: vertical;
+}
+
+.hasStartIcon {
+  padding-inline-start: calc(
+    var(--space-4) + var(--size-icon-medium) + var(--space-2)
+  );
+}
+
+.hasEndAction {
+  padding-inline-end: calc(
+    var(--space-4) + var(--size-icon-medium) + var(--space-2)
+  );
+}
+
+.startIcon,
+.endIcon {
+  position: absolute;
+  z-index: var(--z-index-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--size-icon-medium);
+  block-size: var(--size-icon-medium);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.startIcon {
+  inset-inline-start: var(--space-3);
+}
+
+.endActions {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.endIcon {
+  position: static;
+}
+
+.endIcon > svg,
+.startIcon > svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.passwordToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  background: var(--color-hover);
+  color: var(--color-text-primary);
+}
+
+.passwordToggle:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.passwordToggle svg {
+  inline-size: var(--size-icon-small);
+  block-size: var(--size-icon-small);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.helperMessage,
+.errorMessage {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-helper);
+  line-height: var(--line-height-heading);
+  text-align: start;
+}
+
+.helperMessage {
+  color: var(--color-text-secondary);
+}
+
+.errorMessage {
+  color: var(--color-text-error);
+  font-weight: var(--font-weight-medium);
+}
+
+.messageIcon {
+  flex: 0 0 auto;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition: none;
+  }
+}

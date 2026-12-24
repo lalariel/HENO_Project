@@ -2,11 +2,31 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { signIn } from '../services/authService';
-import './Login.css';
+import { AuthLayout, Button, Card, Input } from './ui';
+import AuthHeader from './auth/AuthHeader';
+import './auth/AuthForm.css';
 
 interface LoginProps {
   onSuccess?: (session: Session) => void;
   onSwitchToRegister?: () => void;
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="m5 8 7 5 7-5" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="10" width="14" height="11" rx="3" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  )
 }
 
 function isNetworkError(error: unknown): boolean {
@@ -132,26 +152,24 @@ function Login({ onSuccess, onSwitchToRegister }: LoginProps) {
   };
 
   return (
-    <div className="login-page" dir="rtl">
-      <section className="login-card" aria-labelledby="login-title">
-        <h1 className="login-title" id="login-title">
-          התחברות
-        </h1>
-        <p className="login-description">הזינו אימייל וסיסמה כדי להתחבר</p>
-
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-          <div className="login-field">
-            <label className="login-label" htmlFor="login-email">
-              אימייל
-            </label>
-            <input
-              className="login-input"
+    <AuthLayout>
+      <div className="auth-form-area">
+        <Card
+          as="section"
+          variant="auth"
+          padding="lg"
+          aria-labelledby="login-title"
+          header={<AuthHeader mode="login" />}
+        >
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            <Input
               id="login-email"
               name="email"
               type="email"
-              dir="ltr"
+              label="אימייל"
               autoComplete="email"
               placeholder="name@example.com"
+              startIcon={<MailIcon />}
               value={email}
               onChange={(event) => {
                 clearMessages();
@@ -159,21 +177,17 @@ function Login({ onSuccess, onSwitchToRegister }: LoginProps) {
               }}
               required
               disabled={isSubmitting}
+              fullWidth
             />
-          </div>
 
-          <div className="login-field">
-            <label className="login-label" htmlFor="login-password">
-              סיסמה
-            </label>
-            <input
-              className="login-input"
+            <Input
               id="login-password"
               name="password"
               type="password"
-              dir="ltr"
+              label="סיסמה"
               autoComplete="current-password"
               placeholder="הקלידו סיסמה"
+              startIcon={<LockIcon />}
               value={password}
               onChange={(event) => {
                 clearMessages();
@@ -181,40 +195,47 @@ function Login({ onSuccess, onSwitchToRegister }: LoginProps) {
               }}
               required
               disabled={isSubmitting}
+              fullWidth
             />
-          </div>
 
-          <div className="login-message-area">
-            {errorMessage && (
-              <p className="login-message login-message-error" role="alert">
-                {errorMessage}
-              </p>
-            )}
-            {successMessage && (
-              <p className="login-message login-message-success" role="status">
-                {successMessage}
-              </p>
-            )}
-          </div>
+            <div className="auth-message-area" aria-live="polite">
+              {errorMessage && (
+                <p className="auth-message auth-message-error" role="alert">
+                  {errorMessage}
+                </p>
+              )}
+              {successMessage && (
+                <p className="auth-message auth-message-success" role="status">
+                  {successMessage}
+                </p>
+              )}
+            </div>
 
-          <button className="login-submit" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'מתחברים...' : 'התחברות'}
-          </button>
-        </form>
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              loading={isSubmitting}
+            >
+              התחברות
+            </Button>
+          </form>
 
-        <p className="login-register-prompt">
-          עדיין אין לכם חשבון?{' '}
-          <button
-            className="login-register-link"
-            type="button"
-            onClick={onSwitchToRegister}
-            disabled={!onSwitchToRegister || isSubmitting}
-          >
-            להרשמה
-          </button>
-        </p>
-      </section>
-    </div>
+          <p className="auth-switch-prompt">
+            עדיין אין לכם חשבון?{' '}
+            <Button
+              variant="link"
+              type="button"
+              onClick={onSwitchToRegister}
+              disabled={!onSwitchToRegister || isSubmitting}
+            >
+              להרשמה
+            </Button>
+          </p>
+        </Card>
+      </div>
+    </AuthLayout>
   );
 }
 

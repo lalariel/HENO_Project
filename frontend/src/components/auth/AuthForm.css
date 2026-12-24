@@ -1,0 +1,183 @@
+/* =========================================
+   Shared authentication forms
+   Login and Registration
+   ========================================= */
+
+.auth-form-area {
+  display: grid;
+  place-items: center;
+
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  box-sizing: border-box;
+}
+
+.auth-form-area > section {
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  box-sizing: border-box;
+}
+
+/* Form */
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  gap: var(--auth-form-gap, 16px);
+}
+
+/* Status messages */
+
+.auth-message-area {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  min-block-size: var(
+    --auth-message-height,
+    24px
+  );
+
+  margin: 0;
+
+  font-size: var(--font-size-helper);
+  line-height: 1.4;
+}
+
+.auth-message {
+  margin: 0;
+
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.auth-message-error {
+  color: var(--color-text-error);
+}
+
+.auth-message-success {
+  color: var(--color-text-success);
+}
+
+/* Switch between Login and Register */
+
+.auth-switch-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+  margin: 0;
+
+  margin-block-start: var(
+    --auth-footer-gap,
+    16px
+  );
+
+  color: var(--color-text-secondary);
+
+  font-size: 15px;
+  line-height: 1.4;
+
+  text-align: center;
+}
+
+/* Authentication switch link */
+
+.auth-switch-prompt button {
+  position: relative;
+
+  font-size: inherit;
+  font-weight: var(--font-weight-semibold);
+
+  color: var(--color-primary);
+
+  text-decoration: none;
+
+  padding: 0;
+
+  transition:
+    color 200ms ease,
+    transform 200ms ease;
+}
+
+/* Animated underline */
+
+.auth-switch-prompt button::after {
+  content: '';
+
+  position: absolute;
+
+  inset-inline: 0;
+  inset-block-end: -2px;
+
+  block-size: 2px;
+
+  border-radius: 999px;
+
+  background: currentColor;
+
+  transform: scaleX(0);
+  transform-origin: center;
+
+  transition: transform 220ms ease;
+
+  pointer-events: none;
+}
+
+/* Hover */
+
+@media (hover: hover) and (pointer: fine) {
+  .auth-switch-prompt button:hover:not(:disabled) {
+    color: var(--color-secondary);
+
+    transform: translateY(-2px);
+
+    text-decoration: none;
+  }
+
+  .auth-switch-prompt button:hover:not(:disabled)::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Keyboard navigation */
+
+.auth-switch-prompt button:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Press */
+
+.auth-switch-prompt button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-switch-prompt button,
+  .auth-switch-prompt button::after {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 430px) {
+  .auth-switch-prompt {
+    font-size: 14px;
+  }
+}

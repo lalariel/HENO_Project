@@ -1,0 +1,4 @@
+.loader { display:block; inline-size:7rem; block-size:7rem; object-fit:contain; user-select:none }
+.animated { filter:drop-shadow(0 5px 4px #34196124) }
+.static { filter:saturate(.96) }
+.error { filter:saturate(.65) }

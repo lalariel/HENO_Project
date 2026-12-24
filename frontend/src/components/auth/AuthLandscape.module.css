@@ -1,0 +1,27 @@
+.landscape {
+  position: relative;
+  overflow: hidden;
+  min-block-size: 100vh;
+  background: var(--gradient-page-dreamy);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% center;
+  user-select: none;
+}
+
+@media (max-width: 768px) {
+  .landscape {
+    min-block-size: 16rem;
+    max-block-size: 20rem;
+  }
+
+  .image {
+    object-position: 43% center;
+  }
+}

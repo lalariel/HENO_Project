@@ -1,0 +1,29 @@
+.selectWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.select {
+  appearance: none;
+  padding-inline-end: calc(var(--space-10) + var(--space-2));
+  cursor: pointer;
+}
+
+.select:disabled {
+  cursor: not-allowed;
+}
+
+.chevron {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  inline-size: var(--size-icon-small);
+  block-size: var(--size-icon-small);
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}

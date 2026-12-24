@@ -1,0 +1,734 @@
+/* =========================================
+   Floating Sidebar
+   ========================================= */
+
+.sidebar {
+  position: fixed;
+
+  inset-block: var(--sidebar-offset);
+  inset-inline-start: var(--sidebar-offset);
+
+  z-index: var(--z-index-sticky);
+
+  display: flex;
+  flex-direction: column;
+
+  inline-size: var(--sidebar-width);
+
+  padding: 16px 12px;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgba(255, 255, 255, 0.85);
+
+  border-radius: 26px;
+
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.87),
+    rgba(250, 247, 255, 0.72)
+  );
+
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+
+  box-shadow:
+    0 18px 48px rgba(59, 36, 128, 0.14),
+    0 5px 16px rgba(59, 36, 128, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+
+  transition:
+    inline-size 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 250ms ease;
+}
+
+/* =========================================
+   Brand
+   ========================================= */
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-block-size: 64px;
+
+  margin-block-end: 14px;
+
+  flex-shrink: 0;
+}
+
+.brand .brandLogo {
+  inline-size: 100%;
+  max-inline-size: 168px;
+
+  block-size: auto;
+
+  object-fit: contain;
+
+  transition:
+    inline-size 250ms ease,
+    transform 250ms ease;
+}
+
+.collapsed .brandLogo {
+  inline-size: 44px;
+  block-size: 44px;
+}
+
+/* =========================================
+   User
+   ========================================= */
+
+.userSection {
+  margin-block-end: 12px;
+}
+
+.userButton {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  inline-size: 100%;
+  min-block-size: 54px;
+
+  padding: 5px 8px;
+
+  border: 0;
+  border-radius: 16px;
+
+  background: transparent;
+
+  color: var(--color-text-primary);
+
+  text-align: start;
+
+  font: inherit;
+
+  cursor: pointer;
+
+  transition:
+    background 200ms ease,
+    transform 200ms ease;
+}
+
+.userButton:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.userButton:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+
+  transform: translateY(-2px);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 40px;
+
+  inline-size: 40px;
+  block-size: 40px;
+
+  border-radius: 50%;
+
+  color: var(--color-primary);
+
+  background: linear-gradient(
+    145deg,
+    rgba(223, 215, 255, 0.95),
+    rgba(245, 241, 255, 0.95)
+  );
+
+  box-shadow:
+    0 4px 10px rgba(81, 69, 205, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.avatar svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.userName {
+  min-inline-size: 0;
+
+  overflow: hidden;
+
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   Divider
+   ========================================= */
+
+.divider {
+  flex-shrink: 0;
+
+  block-size: 1px;
+
+  margin-inline: 8px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(81, 69, 205, 0.25),
+    transparent
+  );
+}
+
+/* =========================================
+   Navigation
+   ========================================= */
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+
+  margin-block-start: 20px;
+}
+
+.navItem,
+.toggleButton {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  inline-size: 100%;
+  min-block-size: 50px;
+
+  padding-inline: 14px;
+
+  border: 1px solid transparent;
+
+  border-radius: 15px;
+
+  background: transparent;
+
+  color: var(--color-text-primary);
+
+  font-family: var(--font-family-rubik);
+  font-size: 16px;
+  font-weight: var(--font-weight-medium);
+
+  text-align: start;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 250ms cubic-bezier(
+      0.22, 1.35, 0.36, 1
+    );
+}
+
+.navIcon,
+.toggleIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 24px;
+
+  inline-size: 24px;
+  block-size: 24px;
+
+  transition: transform 250ms ease;
+}
+
+.navIcon svg,
+.toggleIcon svg {
+  inline-size: 23px;
+  block-size: 23px;
+}
+
+.navLabel,
+.toggleLabel,
+.userName {
+  overflow: hidden;
+
+  max-inline-size: 180px;
+
+  opacity: 1;
+
+  transition:
+    opacity 180ms ease,
+    max-inline-size 300ms ease;
+}
+
+/* Hover */
+
+@media (hover: hover) and (pointer: fine) {
+  .navItem:hover:not(.active),
+  .toggleButton:hover {
+    color: var(--color-primary);
+
+    background: rgba(232, 226, 255, 0.75);
+
+    border-color: rgba(81, 69, 205, 0.20);
+
+    box-shadow:
+      0 6px 14px rgba(81, 69, 205, 0.09);
+
+    transform: translateY(-3px);
+  }
+
+  .navItem:hover .navIcon {
+    transform: scale(1.10);
+  }
+}
+
+/* Active navigation item */
+
+.active {
+  color: var(--color-text-inverse);
+
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--color-secondary)
+  );
+
+  border-color: rgba(255, 255, 255, 0.35);
+
+  box-shadow:
+    0 7px 18px rgba(55, 48, 232, 0.24),
+    0 3px 7px rgba(55, 48, 232, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.23);
+
+  font-weight: var(--font-weight-semibold);
+}
+
+.navItem:active,
+.toggleButton:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Keyboard accessibility */
+
+.navItem:focus-visible,
+.toggleButton:focus-visible,
+.userButton:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   Bottom section
+   ========================================= */
+
+.bottomSection {
+  margin-block-start: auto;
+
+  padding-block-start: 24px;
+}
+
+.toggleButton {
+  margin-block-start: 12px;
+
+  color: var(--color-text-secondary);
+
+  font-size: 14px;
+}
+
+/* =========================================
+   Collapsed sidebar
+   ========================================= */
+
+.collapsed {
+  padding-inline: 10px;
+}
+
+.collapsed .navItem,
+.collapsed .toggleButton,
+.collapsed .userButton {
+  justify-content: center;
+
+  gap: 0;
+
+  padding-inline: 0;
+}
+
+.collapsed .navLabel,
+.collapsed .toggleLabel,
+.collapsed .userName {
+  max-inline-size: 0;
+
+  opacity: 0;
+}
+
+.collapsed .toggleIcon {
+  transform: rotate(180deg);
+}
+
+.collapsed .divider {
+  margin-inline: 3px;
+}
+
+/* =========================================
+   Short screens
+   ========================================= */
+
+@media (max-height: 650px) {
+  .sidebar {
+    padding-block: 12px;
+  }
+
+  .brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-block-size: 48px;
+
+  margin-block-end: 8px;
+
+  flex-shrink: 0;
+}
+
+  .navigation {
+    gap: 7px;
+
+    margin-block-start: 14px;
+  }
+
+  .navItem {
+    min-block-size: 46px;
+  }
+
+  .bottomSection {
+    padding-block-start: 16px;
+  }
+}
+
+/* =========================================
+   Reduced motion
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar * {
+    transition: none;
+  }
+}
+
+/* =========================================
+   User dropdown
+   ========================================= */
+
+.userSection {
+  position: relative;
+
+  flex-shrink: 0;
+}
+
+.userButton {
+  gap: 9px;
+
+  padding-inline: 6px;
+
+  box-sizing: border-box;
+}
+
+.userName {
+  flex: 1;
+
+  font-size: 15px;
+}
+
+.userChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 16px;
+
+  inline-size: 16px;
+  block-size: 16px;
+
+  margin-inline-start: auto;
+
+  color: var(--color-text-secondary);
+
+  transition:
+    transform 250ms ease,
+    color 200ms ease;
+}
+
+.userChevron svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.userOpen {
+  background: var(--color-primary-soft);
+
+  color: var(--color-primary);
+}
+
+.userOpen .userChevron {
+  transform: rotate(180deg);
+
+  color: var(--color-primary);
+}
+
+.userOpen .avatar {
+  box-shadow:
+    0 0 0 2px rgba(81, 69, 205, 0.16),
+    0 5px 14px rgba(81, 69, 205, 0.16);
+}
+
+/* =========================================
+   Dropdown glass surface
+   ========================================= */
+
+.userDropdown {
+  position: absolute;
+
+  z-index: 5;
+
+  inset-block-start: calc(100% + 6px);
+  inset-inline: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  padding: 7px;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgba(255, 255, 255, 0.95);
+
+  border-radius: 18px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(245, 240, 255, 0.96)
+  );
+
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+
+  box-shadow:
+    0 14px 32px rgba(55, 38, 110, 0.16),
+    0 4px 12px rgba(81, 69, 205, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+  transform-origin: top right;
+
+  animation:
+    userDropdownEnter 220ms
+    cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+}
+
+/* =========================================
+   Dropdown items
+   ========================================= */
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  inline-size: 100%;
+
+  min-block-size: 43px;
+
+  padding-inline: 12px;
+
+  box-sizing: border-box;
+
+  border: 1px solid transparent;
+
+  border-radius: 12px;
+
+  background: transparent;
+
+  color: var(--color-text-primary);
+
+  font-family: var(--font-family-rubik);
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+
+  text-align: start;
+
+  cursor: pointer;
+
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    transform 200ms ease,
+    border-color 200ms ease;
+}
+
+.dropdownItem svg {
+  flex: 0 0 20px;
+
+  inline-size: 20px;
+  block-size: 20px;
+
+  color: var(--color-primary);
+
+  transition: transform 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dropdownItem:hover {
+    background: rgba(229, 222, 255, 0.8);
+
+    border-color: rgba(81, 69, 205, 0.15);
+
+    color: var(--color-primary);
+
+    transform: translateY(-2px);
+  }
+
+  .dropdownItem:hover svg {
+    transform: scale(1.08);
+  }
+}
+
+.dropdownItem:active {
+  transform: scale(0.98);
+}
+
+.dropdownItem:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+/* =========================================
+   Collapsed user menu
+   ========================================= */
+
+.collapsed .userName {
+  flex: 0 0 0;
+}
+
+.collapsed:has(.userDropdown) {
+  overflow: visible;
+}
+
+.collapsed .userDropdown {
+  inset-block-start: 0;
+
+  inset-inline-start: calc(100% + 22px);
+  inset-inline-end: auto;
+
+  inline-size: 170px;
+
+  transform-origin: top right;
+}
+
+/* =========================================
+   Dropdown animation
+   ========================================= */
+
+@keyframes userDropdownEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(-7px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   Accessibility
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .userDropdown {
+    animation: none;
+  }
+
+  .userChevron,
+  .dropdownItem,
+  .dropdownItem svg {
+    transition: none;
+  }
+
+  .dropdownItem:hover,
+  .dropdownItem:active,
+  .dropdownItem:hover svg {
+    transform: none;
+  }
+}
+
+/* =========================================
+   Logout action
+   ========================================= */
+
+.dropdownItem.logoutItem {
+  color: var(--color-error);
+
+  font-weight: var(--font-weight-medium);
+}
+
+.dropdownItem.logoutItem svg {
+  color: var(--color-error);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dropdownItem.logoutItem:hover:not(:disabled) {
+    background: rgba(220, 53, 85, 0.09);
+
+    border-color: rgba(220, 53, 85, 0.18);
+
+    color: var(--color-error);
+
+    transform: translateY(-2px);
+  }
+
+  .dropdownItem.logoutItem:hover:not(:disabled) svg {
+    transform: translateX(-2px);
+  }
+}
+
+.dropdownItem.logoutItem:disabled {
+  opacity: 0.65;
+
+  cursor: wait;
+
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdownItem.logoutItem:hover:not(:disabled),
+  .dropdownItem.logoutItem:hover:not(:disabled) svg {
+    transform: none;
+  }
+}

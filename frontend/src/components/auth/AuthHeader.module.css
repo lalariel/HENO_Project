@@ -1,0 +1,162 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  gap: 10px;
+
+  direction: rtl;
+}
+
+/* Brand logo */
+
+.header .logo {
+  display: block;
+
+  inline-size: min(100%, 350px);
+  block-size: auto;
+
+  max-inline-size: 100%;
+
+  margin: 0;
+
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Heading and description */
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-wrap: wrap;
+
+  column-gap: 9px;
+  row-gap: 3px;
+
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  direction: rtl;
+}
+
+/* Main heading */
+
+.title {
+  margin: 0;
+
+  color: var(--color-text-primary);
+
+  font-family: var(--font-family-rubik);
+  font-size: 17px;
+  font-weight: var(--font-weight-bold);
+
+  line-height: 1.4;
+
+  text-align: center;
+}
+
+/* Decorative separator */
+
+.separator {
+  display: inline-block;
+
+  flex: 0 0 5px;
+
+  inline-size: 5px;
+  block-size: 5px;
+
+  border-radius: 50%;
+
+  background-color: var(--color-accent, #ff8533);
+}
+
+/* Secondary description */
+
+.description {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+
+  font-family: var(--font-family-rubik);
+  font-size: 14px;
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  text-align: center;
+}
+
+/* Large desktop screens */
+
+@media (min-height: 850px) {
+  .header {
+    gap: 14px;
+  }
+
+  .header .logo {
+    inline-size: min(100%, 370px);
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .description {
+    font-size: 15px;
+  }
+}
+
+/* Short laptop screens */
+
+@media (max-height: 650px) {
+  .header {
+    gap: 7px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .header .logo {
+    inline-size: min(100%, 320px);
+  }
+
+  .headingRow {
+    column-gap: 7px;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+
+  .description {
+    font-size: 13px;
+  }
+
+  .separator {
+    inline-size: 4px;
+    block-size: 4px;
+
+    flex-basis: 4px;
+  }
+}
+
+/* Narrow mobile screens */
+
+@media (max-width: 420px) {
+  .headingRow {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .separator {
+    display: none;
+  }
+}

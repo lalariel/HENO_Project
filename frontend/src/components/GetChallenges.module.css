@@ -1,0 +1,33 @@
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-block-size: 13rem;
+  color: var(--color-text-secondary);
+}
+
+.error,
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-5);
+  background: var(--color-error-soft);
+  color: var(--color-text-error);
+  text-align: center;
+}
+
+.empty {
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}

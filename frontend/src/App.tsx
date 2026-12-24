@@ -1,258 +1,443 @@
-import { useEffect, useState } from 'react'
-import type { Session } from '@supabase/supabase-js'
-import { getSession, onAuthStateChange, signOut } from './services/authService'
-import CreateChallenge from './components/CreateChallenge'
-import GetChallenges from './components/GetChallenges'
-import UpdateChallenge from './components/UpdateChallenge'
-import Login from './components/Login'
-import Register from './components/Register'
+import {
+  useEffect,
+  useState,
+} from 'react';
+
+import type { Session } from '@supabase/supabase-js';
+
+import {
+  getSession,
+  onAuthStateChange,
+  signOut as signOutUser,
+} from './services/authService';
+
+import {
+  AuthContext,
+} from './components/auth/AuthContext';
+
+import AuthPage from './components/auth/AuthPage';
+
+import {
+  AppLayout,
+} from './components/layout/AppLayout';
+
+import type {
+  AppScreen,
+} from './components/layout/Sidebar';
+
+import {
+  AppBackground,
+  Button,
+  Card,
+} from './components/ui';
+
+import CreateChallenge from './components/CreateChallenge';
+import GetChallenges from './components/GetChallenges';
+
+import './App.css';
+
+/* =========================================
+   Screen navigation
+   ========================================= */
+
+function getInitialScreen(): AppScreen {
+  const screen = new URLSearchParams(
+    window.location.search
+  ).get('screen');
+
+  if (!screen && (new URLSearchParams(window.location.search).has('code') ||
+    new URLSearchParams(window.location.hash.slice(1)).has('access_token'))) {
+    return 'discover';
+  }
+  switch (screen) {
+    case 'login':
+    case 'register':
+    case 'discover':
+    case 'my-challenges':
+    case 'create-challenge':
+    case 'edit-challenge':
+      return screen;
+
+    case 'challenge':
+      return 'create-challenge';
+
+    case 'get-challenges':
+      return 'my-challenges';
+
+    default:
+      return 'login';
+  }
+}
+
+function updateScreenUrl(
+  screen: AppScreen,
+  replace = false,
+) {
+  const url = new URL(window.location.href);
+
+  url.searchParams.set('screen', screen);
+
+  if (replace) {
+    window.history.replaceState(
+      {},
+      '',
+      url.toString()
+    );
+  } else {
+    window.history.pushState(
+      {},
+      '',
+      url.toString()
+    );
+  }
+}
+
+/* =========================================
+   Application
+   ========================================= */
 
 function App() {
-  const [message, setMessage] = useState('טרם בוצעה בדיקה')
-  const [session, setSession] = useState<Session | null>(null)
-  const [isAuthLoading, setIsAuthLoading] = useState(true)
-  const [authView, setAuthView] = useState<'login' | 'register'>('login')
-  const [authError, setAuthError] = useState('')
-  const [isSigningOut, setIsSigningOut] = useState(false)
+
+  const [session, setSession] =
+    useState<Session | null>(null);
+
+  const [isAuthLoading, setIsAuthLoading] =
+    useState(true);
+
+  const [isSigningOut, setIsSigningOut] =
+    useState(false);
+
+  const [authError, setAuthError] =
+    useState('');
+
+  const [activeScreen, setActiveScreen] =
+    useState<AppScreen>(getInitialScreen);
+
+  /* =========================================
+     Authentication initialization
+     ========================================= */
 
   useEffect(() => {
-    let isMounted = true
+    let mounted = true;
+    let sessionChanged = false;
 
-    const unsubscribe = onAuthStateChange((_event, nextSession) => {
-      if (!isMounted) {
-        return
-      }
+    const unsubscribe = onAuthStateChange(
+      (event, nextSession) => {
+        if (!mounted) {
+          return;
+        }
 
-      setSession(nextSession)
-      if (nextSession) {
-        setAuthError('')
+        sessionChanged = true;
+
+        setSession(nextSession);
+        setIsAuthLoading(false);
+
+        if (nextSession) {
+          setAuthError('');
+        }
+
+        if (event === 'SIGNED_OUT') {
+          setActiveScreen('login');
+          updateScreenUrl('login', true);
+        }
       }
-      setIsAuthLoading(false)
-    })
+    );
 
     getSession()
       .then((currentSession) => {
-        if (isMounted) {
-          setSession(currentSession)
-          setIsAuthLoading(false)
+        if (mounted && !sessionChanged) {
+          setSession(currentSession);
         }
       })
       .catch(() => {
-        if (isMounted) {
-          setAuthError('לא ניתן לבדוק את מצב ההתחברות כרגע. נסו לרענן את הדף.')
-          setIsAuthLoading(false)
+        if (mounted && !sessionChanged) {
+          setAuthError(
+            'לא ניתן לבדוק את מצב ההתחברות כרגע. נסו לרענן את הדף.'
+          );
         }
       })
+      .finally(() => {
+        if (mounted) {
+          setIsAuthLoading(false);
+        }
+      });
 
     return () => {
-      isMounted = false
-      unsubscribe()
-    }
-  }, [])
+      mounted = false;
+      unsubscribe();
+    };
+  }, []);
 
-  const handleAuthSuccess = (nextSession: Session) => {
-    setSession(nextSession)
-    setAuthError('')
+  /* =========================================
+     Browser history
+     ========================================= */
+
+  useEffect(() => {
+    function handlePopState() {
+      setActiveScreen(getInitialScreen());
+    }
+
+    window.addEventListener(
+      'popstate',
+      handlePopState
+    );
+
+    return () => {
+      window.removeEventListener(
+        'popstate',
+        handlePopState
+      );
+    };
+  }, []);
+
+  /* =========================================
+     Effective screen
+     ========================================= */
+
+  const isAuthScreen =
+    activeScreen === 'login' ||
+    activeScreen === 'register';
+
+  const currentScreen: AppScreen = (isAuthScreen || session) ? activeScreen : 'login';
+
+  useEffect(() => {
+    if (isAuthLoading || authError) {
+      return;
+    }
+
+    const requestedScreen = new URLSearchParams(
+      window.location.search
+    ).get('screen');
+
+    if (requestedScreen !== currentScreen) {
+      updateScreenUrl(currentScreen, true);
+    }
+  }, [currentScreen, isAuthLoading, authError]);
+
+  /* =========================================
+     Navigation
+     ========================================= */
+
+  function navigateTo(screen: AppScreen) {
+    if (screen === currentScreen) {
+      return;
+    }
+
+    updateScreenUrl(screen);
+
+    setActiveScreen(screen);
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant',
+    });
   }
 
-  const handleSignOut = async () => {
-    setIsSigningOut(true)
-    setAuthError('')
+  /* =========================================
+     Authentication success
+     ========================================= */
+
+  function handleAuthSuccess(
+    nextSession: Session
+  ) {
+    setSession(nextSession);
+    setAuthError('');
+    const destination = activeScreen === 'register' ? 'discover' : 'my-challenges';
+    setActiveScreen(destination);
+    updateScreenUrl(destination, true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant',
+    });
+  }
+
+  /* =========================================
+     Sign out
+     ========================================= */
+
+  async function handleSignOut() {
+    if (isSigningOut) {
+      return;
+    }
+
+    setIsSigningOut(true);
+    setAuthError('');
 
     try {
-      const { error } = await signOut()
+      const { error } = await signOutUser();
+
       if (error) {
-        setAuthError('ההתנתקות נכשלה. נסו שוב.')
-        return
+        setAuthError(
+          'ההתנתקות נכשלה. נסו שוב.'
+        );
+
+        return;
       }
 
-      setSession(null)
-      setAuthView('login')
+      setSession(null);
+      setActiveScreen('login');
+
+      updateScreenUrl('login', true);
     } catch {
-      setAuthError('ההתנתקות נכשלה. נסו שוב.')
+      setAuthError(
+        'ההתנתקות נכשלה. נסו שוב.'
+      );
     } finally {
-      setIsSigningOut(false)
+      setIsSigningOut(false);
     }
   }
+
+  /* =========================================
+     Initial loading
+     ========================================= */
 
   if (isAuthLoading) {
     return (
-      <div
-        dir="rtl"
-        style={{
-          minHeight: '100vh',
-          backgroundColor: '#f5f7fa',
-          display: 'grid',
-          placeItems: 'center',
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          color: '#475569',
-        }}
-      >
-        טוען מצב התחברות...
-      </div>
-    )
+      <AppBackground variant="auth">
+
+        <main
+          className="workspace-page"
+          dir="rtl"
+        >
+
+          <Card
+            variant="glass"
+            padding="lg"
+            className="workspace-placeholder"
+          >
+
+            <p role="status">
+              טוענים את האזור האישי שלך...
+            </p>
+
+          </Card>
+
+        </main>
+
+      </AppBackground>
+    );
   }
 
-  if (!session) {
+  /* =========================================
+     Authentication initialization error
+     ========================================= */
+
+  if (!session && authError) {
     return (
-      <div
-        dir="rtl"
-        style={{
-          display: 'grid',
-          minHeight: '100vh',
-          backgroundColor: '#f5f7fa',
-        }}
-      >
-        <div>
-          {authError && <p role="alert">{authError}</p>}
-          {authView === 'login' ? (
-            <Login
-              onSuccess={handleAuthSuccess}
-              onSwitchToRegister={() => {
-                setAuthError('')
-                setAuthView('register')
-              }}
-            />
-          ) : (
-            <Register
-              onSuccess={handleAuthSuccess}
-              onSwitchToLogin={() => {
-                setAuthError('')
-                setAuthView('login')
-              }}
-            />
-          )}
-        </div>
-      </div>
-    )
+      <AppBackground variant="auth">
+
+        <main
+          className="workspace-page"
+          dir="rtl"
+        >
+
+          <Card
+            variant="glass"
+            padding="lg"
+            className="workspace-placeholder"
+          >
+
+            <h1>משהו השתבש</h1>
+
+            <p role="alert">
+              {authError}
+            </p>
+
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => window.location.reload()}
+            >
+              ניסיון נוסף
+            </Button>
+
+          </Card>
+
+        </main>
+
+      </AppBackground>
+    );
   }
 
-  const checkBackend = async () => {
-    setMessage('בודק חיבור...')
+  /* =========================================
+     Public authentication screens
+     ========================================= */
 
-    try {
-      const response = await fetch(
-        'http://localhost:8000/health/database'
-      )
+  if (!session || isAuthScreen) {
+    return (
+      <AuthPage
+        mode={
+          currentScreen === 'register'
+            ? 'register'
+            : 'login'
+        }
+        onModeChange={navigateTo}
+        onSuccess={handleAuthSuccess}
+      />
+    );
+  }
 
-      if (!response.ok) {
-        throw new Error('Request failed')
-      }
+  /* =========================================
+     Authenticated workspace
+     ========================================= */
 
-      const data = await response.json()
-
-      setMessage(`החיבור לשרת ולבסיס הנתונים הצליח: ${data.database}`)
-    } catch {
-      setMessage('שגיאה בחיבור לשרת')
+  function renderScreen() {
+    if (currentScreen === 'create-challenge') {
+      return <CreateChallenge />;
     }
+    if (currentScreen === 'edit-challenge') {
+      return <p>אפשרות העריכה תתווסף בהמשך.</p>;
+    }
+    return (
+      <GetChallenges
+        key={currentScreen}
+        discover={currentScreen === 'discover'}
+        onCreate={() => navigateTo('create-challenge')}
+      />
+    );
   }
-
-  // סגנון אחיד לכרטיסיות כדי לשמור על מראה נקי
-  const cardStyle = {
-    backgroundColor: '#ffffff',
-    borderRadius: '10px',
-    padding: '20px 24px',
-    marginBottom: '20px',
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
-    border: '1px solid #eaeaea',
-  }
-  const fullName = session.user.user_metadata?.full_name
 
   return (
-    <div
-      dir="rtl"
-      style={{
-        minHeight: '100vh',
-        backgroundColor: '#f5f7fa',
-        padding: '40px 20px',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        color: '#222',
+    <AuthContext.Provider
+      value={{
+        session,
+        user: session.user,
+        isSigningOut,
+        signOut: handleSignOut,
       }}
     >
-      <div style={{ maxWidth: '750px', margin: '0 auto' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            marginBottom: '20px',
-          }}
-        >
-          <div>
-            <span>שלום, </span>
-            {typeof fullName === 'string' && fullName.trim() ? (
-              fullName.trim()
-            ) : session.user.email ? (
-              <span dir="ltr">{session.user.email}</span>
-            ) : (
-              'משתמשת מחוברת'
-            )}
+
+      <AppBackground variant="workspace">
+      <AppLayout
+        key={session.user.id}
+        activeScreen={currentScreen}
+        onNavigate={navigateTo}
+      >
+
+          <main
+            className="workspace-page"
+            dir="rtl"
+          >
+
             {authError && (
-              <p role="alert" style={{ color: '#b91c1c', margin: '8px 0 0' }}>
+              <div
+                className="workspace-auth-error"
+                role="alert"
+              >
                 {authError}
-              </p>
+              </div>
             )}
-          </div>
-          <button
-            type="button"
-            disabled={isSigningOut}
-            onClick={handleSignOut}
-            style={{
-              padding: '8px 18px',
-              backgroundColor: '#fff',
-              color: '#334155',
-              border: '1px solid #cbd5e1',
-              borderRadius: '6px',
-              cursor: isSigningOut ? 'not-allowed' : 'pointer',
-              fontSize: '14px',
-            }}
-          >
-            {isSigningOut ? 'מתנתקים...' : 'התנתקות'}
-          </button>
-        </div>
-        <header style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <h1 style={{ margin: '0 0 8px 0', color: '#1a202c', letterSpacing: '1px' }}>
-            HENO
-          </h1>
-          <p style={{ margin: 0, color: '#64748b' }}>ניהול אתגרים ובדיקת תשתית</p>
-        </header>
 
-        <section style={cardStyle}>
-          <CreateChallenge />
-        </section>
+            {renderScreen()}
 
-        <section style={cardStyle}>
-          <GetChallenges />
-        </section>
+          </main>
 
-        <section style={cardStyle}>
-          <UpdateChallenge />
-        </section>
+      </AppLayout>
+      </AppBackground>
 
-        <section style={{ ...cardStyle, backgroundColor: '#f8fafc', textAlign: 'center' }}>
-          <h3 style={{ marginTop: 0 }}>בדיקת תשתית המערכת</h3>
-          <button
-            onClick={checkBackend}
-            style={{
-              padding: '8px 18px',
-              backgroundColor: '#2563eb',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontSize: '14px',
-            }}
-          >
-            בדיקת חיבור לשרת
-          </button>
-          <p style={{ marginBottom: 0, marginTop: '12px', color: '#475569' }}>
-            {message}
-          </p>
-        </section>
-      </div>
-    </div>
-  )
+    </AuthContext.Provider>
+  );
 }
 
-export default App
+export default App;
