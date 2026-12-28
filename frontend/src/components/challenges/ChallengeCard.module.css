@@ -318,3 +318,36 @@
     transform: none;
   }
 }
+/* Challenge gallery details - AB#119 */
+
+.galleryMeta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.galleryMeta > div {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #f7f5ff;
+  border: 1px solid #e9e3fc;
+}
+
+.galleryMeta dt {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.galleryMeta dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
