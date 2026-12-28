@@ -21,19 +21,30 @@ export interface ChallengeCardData {
 
 export interface ChallengeCardProps {
   challenge: ChallengeCardData
+  variant?: 'default' | 'gallery'
 }
 
 function dateText(date: string) {
   return date.slice(0, 10).split('-').reverse().join('.')
 }
 
-export function ChallengeCard({ challenge: c }: ChallengeCardProps) {
+export function ChallengeCard({
+  challenge: c,
+  variant = 'default',
+}: ChallengeCardProps) {
   const [details, setDetails] = useState(false)
   const label = details ? 'חזרה למטרה' : 'פרטים נוספים'
   const tags = [...new Set([c.category, ...(Array.isArray(c.tags) ? c.tags : [])]
     .map(item => item?.trim()).filter(Boolean))]
   return (
-    <article className={styles.card} dir="rtl">
+    <article
+      className={
+        variant === 'gallery'
+          ? `${styles.card} ${styles.galleryCard}`
+          : styles.card
+      }
+      dir="rtl"
+    >
       <div className={styles.cover}>
         <img src={coverFor(c.category)} alt="" loading="lazy" />
       </div>
