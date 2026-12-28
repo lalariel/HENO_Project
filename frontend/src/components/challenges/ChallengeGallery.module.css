@@ -1,0 +1,16 @@
+/* Challenge gallery layout - AB#118 */
+
+.gallery {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: var(--space-5, 20px);
+  align-items: stretch;
+  width: 100%;
+}
