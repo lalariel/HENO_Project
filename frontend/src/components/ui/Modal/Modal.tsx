@@ -15,6 +15,7 @@ export interface ModalProps {
   onClose: () => void
   footer?: ReactNode
   size?: 'default' | 'compact'
+  scope?: 'viewport' | 'content'
 }
 
 export function Modal({
@@ -24,9 +25,13 @@ export function Modal({
   onClose,
   footer,
   size = 'default',
+  scope = 'viewport',
 }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
+  const contentRoot = open && scope === 'content'
+    ? document.querySelector<HTMLElement>('[data-app-modal-root]')
+    : null
 
   useEffect(() => {
     if (!open) {
@@ -34,6 +39,10 @@ export function Modal({
     }
 
     const previous = document.activeElement as HTMLElement | null
+    const background = contentRoot?.parentElement?.querySelector<HTMLElement>('[data-app-modal-background]')
+    const previousInert = background?.inert
+    const previousOverflow = document.body.style.overflow
+    if (background) background.inert = true
     dialogRef.current?.focus()
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -41,7 +50,7 @@ export function Modal({
         onClose()
       }
 
-      if (event.key === 'Tab') {
+      if (event.key === 'Tab' && !contentRoot) {
         const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         )
@@ -66,21 +75,22 @@ export function Modal({
 
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = ''
-      previous?.focus()
+      document.body.style.overflow = previousOverflow
+      if (background) background.inert = previousInert ?? false
+      if (previous?.isConnected && document.activeElement !== previous) previous.focus()
     }
-  }, [open, onClose])
+  }, [open, onClose, contentRoot])
 
   if (!open) {
     return null
   }
 
   return createPortal(
-    <div className={styles.backdrop} onMouseDown={onClose}>
+    <div className={[styles.backdrop, contentRoot && styles.contentBackdrop].filter(Boolean).join(' ')} onMouseDown={onClose}>
       <div
         ref={dialogRef}
         role="dialog"
-        aria-modal="true"
+        aria-modal={contentRoot ? undefined : true}
         aria-labelledby={titleId}
         tabIndex={-1}
         className={[styles.dialog, size === 'compact' && styles.compact].filter(Boolean).join(' ')}
@@ -105,6 +115,6 @@ export function Modal({
         {footer ? <div className={styles.footer}>{footer}</div> : null}
       </div>
     </div>,
-    document.body,
+    contentRoot ?? document.body,
   )
 }

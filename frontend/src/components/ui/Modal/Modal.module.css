@@ -69,7 +69,24 @@
   padding: 0 var(--space-4) var(--space-4);
 }
 .compact .footer button {
+  box-sizing: border-box;
+  block-size: 34px;
   min-block-size: 34px;
-  padding-inline: var(--space-3);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   font-size: var(--font-size-helper);
+}
+.compact .footer button > span {
+  line-height: 1;
+}
+.contentBackdrop {
+  position: absolute;
+  z-index: auto;
+  pointer-events: auto;
+  background: rgba(50, 48, 62, 0.32);
+  backdrop-filter: blur(3px);
 }
