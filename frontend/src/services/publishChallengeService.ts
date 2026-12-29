@@ -48,7 +48,7 @@ function isChallenge(value: unknown): value is Challenge {
 }
 
 function fallbackMessage(status: number): string {
-  return `Unable to publish challenge (HTTP ${status})`
+  return `לא ניתן לפרסם את האתגר (שגיאה ${status})`
 }
 
 function parseErrorBody(
@@ -157,7 +157,7 @@ export async function publishChallenge(
     body = await response.json()
   } catch {
     throw new PublishChallengeError(
-      'The server returned an invalid publish response',
+      'השרת החזיר תגובת פרסום לא תקינה',
       response.status
     )
   }
@@ -168,7 +168,7 @@ export async function publishChallenge(
     !isChallenge(body.challenge)
   ) {
     throw new PublishChallengeError(
-      'The server returned an invalid publish response',
+      'השרת החזיר תגובת פרסום לא תקינה',
       response.status
     )
   }

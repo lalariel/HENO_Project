@@ -24,7 +24,10 @@ export function PublishChallengeSection({
     publishedChallenge,
     publish,
   } = usePublishChallenge({ onChallengePublished })
-  const effectiveStatus = publishedChallenge?.status ?? challengeStatus
+  const effectiveStatus =
+    publishedChallenge?.id === challengeId
+      ? publishedChallenge.status
+      : challengeStatus
   const isPublished = effectiveStatus === 'published'
 
   // TODO (AB#113): Render accessible Hebrew success and error feedback banners from publishedChallenge, error, and validationErrors.

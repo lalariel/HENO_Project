@@ -39,9 +39,9 @@ export function usePublishChallenge({
           caught instanceof PublishChallengeError
             ? caught
             : new PublishChallengeError(
-                caught instanceof Error
+                caught instanceof Error && caught.message
                   ? caught.message
-                  : 'An unexpected error occurred while publishing',
+                  : 'אירעה שגיאה לא צפויה בעת פרסום האתגר',
                 0
               )
         setError(publishError)
