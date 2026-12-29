@@ -3,6 +3,8 @@
   --auth-input-height: 42px;
   --auth-input-padding-block: 6px;
   --font-size-label: 14px;
+  --compact-label-height: 20px;
+  --auth-field-gap: var(--space-2);
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
@@ -11,6 +13,22 @@
   background: transparent;
   min-inline-size: 0;
   container-type: inline-size;
+}
+.form label {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--compact-label-height);
+  line-height: var(--compact-label-height);
+}
+.form input:not([type='checkbox']) {
+  box-sizing: border-box;
+  line-height: 20px;
+  padding-block: 10px;
+}
+.form input:not([type='checkbox']):focus-visible {
+  outline-width: 2px;
+  outline-offset: -2px;
+  box-shadow: none;
 }
 .heading {
   margin: 0;
