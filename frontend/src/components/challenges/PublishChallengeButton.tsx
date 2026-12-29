@@ -18,9 +18,18 @@ export function PublishChallengeButton({
   className,
 }: PublishChallengeButtonProps) {
   const [isPlanApproved, setIsPlanApproved] = useState(false)
+  const [prevTaskCount, setPrevTaskCount] = useState(taskCount)
+
+  if (prevTaskCount !== taskCount) {
+    setPrevTaskCount(taskCount)
+    if (isPlanApproved) {
+      setIsPlanApproved(false)
+    }
+  }
+
   const checkboxId = useId()
   const hintId = `${checkboxId}-hint`
-  const hasTasks = taskCount >= 1
+  const hasTasks = taskCount > 0
   const controlsDisabled = !hasTasks || Boolean(disabled) || Boolean(isLoading)
   const effectiveApproved = hasTasks && isPlanApproved
   const canPublish = effectiveApproved && !disabled && !isLoading
