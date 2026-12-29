@@ -40,7 +40,7 @@ class TestPublishChallenge(unittest.TestCase):
         tasks_table = MagicMock()
         database.table.side_effect = {
             "challenges": challenge_table,
-            "tasks": tasks_table,
+            "challenge_tasks": tasks_table,
         }.__getitem__
 
         challenge_query = challenge_table.select.return_value
@@ -71,7 +71,13 @@ class TestPublishChallenge(unittest.TestCase):
         published = self.make_challenge(status="published")
         database, challenge_table, _, update_query = self.configure_database(
             challenge=self.make_challenge(),
-            tasks=[{"title": "Walk", "day_number": 10}],
+            tasks=[
+                {
+                    "title": "Walk",
+                    "day_number": 10,
+                    "frequency": "once",
+                }
+            ],
             update_data=[published],
         )
         mock_supabase.return_value = database
@@ -202,7 +208,13 @@ class TestPublishChallenge(unittest.TestCase):
     def test_unapproved_plan_returns_validation_errors(self, mock_supabase):
         database, challenge_table, _, _ = self.configure_database(
             challenge=self.make_challenge(),
-            tasks=[{"title": "Walk"}],
+            tasks=[
+                {
+                    "title": "Walk",
+                    "day_number": 1,
+                    "frequency": "once",
+                }
+            ],
         )
         mock_supabase.return_value = database
 
@@ -235,7 +247,13 @@ class TestPublishChallenge(unittest.TestCase):
     def test_invalid_task_does_not_update_challenge(self, mock_supabase):
         database, challenge_table, _, _ = self.configure_database(
             challenge=self.make_challenge(),
-            tasks=[{"title": "Walk", "day_number": 11}],
+            tasks=[
+                {
+                    "title": "Walk",
+                    "day_number": 11,
+                    "frequency": "once",
+                }
+            ],
         )
         mock_supabase.return_value = database
 
@@ -252,7 +270,13 @@ class TestPublishChallenge(unittest.TestCase):
     def test_race_condition_returns_conflict(self, mock_supabase):
         database, _, _, _ = self.configure_database(
             challenge=self.make_challenge(),
-            tasks=[{"title": "Walk"}],
+            tasks=[
+                {
+                    "title": "Walk",
+                    "day_number": 1,
+                    "frequency": "once",
+                }
+            ],
             update_data=[],
         )
         mock_supabase.return_value = database
