@@ -1,4 +1,8 @@
 .form {
+  --size-input-height: 42px;
+  --auth-input-height: 42px;
+  --auth-input-padding-block: 6px;
+  --font-size-label: 14px;
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
@@ -26,7 +30,7 @@
 .kindLabel svg { flex: none; }
 .actions {
   display: flex;
-  justify-content: flex-start;
+  justify-content: flex-end;
   align-items: center;
 }
 .errorSummary {
@@ -36,4 +40,12 @@
 }
 @container (max-width: 600px) {
   .firstRow, .equalRow, .scheduleRow { grid-template-columns: minmax(0, 1fr); }
+}
+
+.form textarea {
+  block-size: 64px;
+  min-block-size: 64px;
+}
+.form input:not([type='checkbox']) {
+  block-size: var(--size-input-height);
 }
