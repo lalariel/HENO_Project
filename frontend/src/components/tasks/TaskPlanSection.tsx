@@ -127,13 +127,13 @@ export function TaskPlanSection({
           onCancelEdit={resetForm} showErrors={validationRequested && (Boolean(editingId) || JSON.stringify(form) !== JSON.stringify(initialManualTaskForm))} />
         </div>
       </div>
-      <Modal open={deleteId !== null} title="מחיקת משימה" onClose={closeDelete} footer={<>
-        <Button type="button" variant="ghost" onClick={closeDelete}>ביטול</Button>
-        <Button type="button" variant="danger" onClick={confirmDelete}>מחיקה</Button>
+      <Modal size="compact" open={deleteId !== null} title="מחיקת משימה" onClose={closeDelete} footer={<>
+        <Button type="button" variant="ghost" size="sm" onClick={closeDelete}>ביטול</Button>
+        <Button type="button" variant="danger" size="sm" onClick={confirmDelete}>מחיקה</Button>
       </>}>האם למחוק את המשימה מהתוכנית?</Modal>
-      <Modal open={replaceEditId !== null} title="מעבר לעריכת משימה" onClose={closeReplaceEdit} footer={<>
-        <Button type="button" variant="ghost" onClick={closeReplaceEdit}>חזרה לטופס</Button>
-        <Button type="button" variant="primary" onClick={() => { if (replaceEditId) beginEdit(replaceEditId); closeReplaceEdit() }}>מעבר לעריכה</Button>
+      <Modal size="compact" open={replaceEditId !== null} title="מעבר לעריכת משימה" onClose={closeReplaceEdit} footer={<>
+        <Button type="button" variant="ghost" size="sm" onClick={closeReplaceEdit}>חזרה לטופס</Button>
+        <Button type="button" variant="primary" size="sm" onClick={() => { if (replaceEditId) beginEdit(replaceEditId); closeReplaceEdit() }}>מעבר לעריכה</Button>
       </>}>יש שינויים שלא נוספו לתוכנית. המעבר יחליף את תוכן הטופס הנוכחי.</Modal>
     </section>
   )

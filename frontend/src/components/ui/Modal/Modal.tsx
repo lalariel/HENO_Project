@@ -14,6 +14,7 @@ export interface ModalProps {
   children: ReactNode
   onClose: () => void
   footer?: ReactNode
+  size?: 'default' | 'compact'
 }
 
 export function Modal({
@@ -22,6 +23,7 @@ export function Modal({
   children,
   onClose,
   footer,
+  size = 'default',
 }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -81,7 +83,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={styles.dialog}
+        className={[styles.dialog, size === 'compact' && styles.compact].filter(Boolean).join(' ')}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className={styles.header}>
@@ -90,10 +92,13 @@ export function Modal({
             type="button"
             variant="ghost"
             size="sm"
+            className={styles.closeButton}
             aria-label="סגירת חלון"
             onClick={onClose}
           >
-            ×
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
           </Button>
         </div>
         <div className={styles.body}>{children}</div>
