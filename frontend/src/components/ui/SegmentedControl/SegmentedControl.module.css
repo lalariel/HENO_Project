@@ -90,3 +90,15 @@
   justify-content: center;
   padding-block: 0;
 }
+
+.compactField .label {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--compact-label-height, 20px);
+  line-height: var(--compact-label-height, 20px);
+}
+.compact .option:focus-visible,
+.compact .selected:focus-visible {
+  outline-width: 2px;
+  outline-offset: -2px;
+}

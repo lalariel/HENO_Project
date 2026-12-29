@@ -115,7 +115,7 @@ export function SegmentedControl({
   }
 
   return (
-    <div className={styles.field}>
+    <div className={[styles.field, compact && styles.compactField].filter(Boolean).join(" ")}>
       <span className={styles.label} id={`${controlId}-label`}>
         {label}
       </span>
