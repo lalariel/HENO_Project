@@ -13,10 +13,9 @@ from app.services.task_plan_validation import validate_task_plan
 
 logger = logging.getLogger(__name__)
 
-# These constants follow our draft contract until Team Member 1's migrations/tasks
-# (AB#97-99, AB#106, AB#109) are merged.
+# These constants match the challenge publishing contract.
 CHALLENGES_TABLE = "challenges"
-TASKS_TABLE = "tasks"
+TASKS_TABLE = "challenge_tasks"
 DRAFT_STATUS = "draft"
 PUBLISHED_STATUS = "published"
 

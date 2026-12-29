@@ -1,15 +1,19 @@
 import math
 from collections.abc import Mapping, Sequence
+from decimal import Decimal
 from typing import Any
 
 from app.models.challenge_publish import TaskPlanValidationResult
 
 
-# These field names match our draft contract for the upcoming tasks table.
+# These field names match the challenge_tasks table.
 TASK_TITLE_FIELD = "title"
 TASK_DAY_FIELD = "day_number"
 TASK_WEEK_FIELD = "week_number"
 TASK_FREQUENCY_FIELD = "frequency"
+TASK_MEASUREMENT_UNIT_FIELD = "measurement_unit"
+TASK_TARGET_VALUE_FIELD = "target_value"
+VALID_TASK_FREQUENCIES = {"once", "daily", "weekly"}
 
 
 def validate_task_plan(
@@ -35,6 +39,12 @@ def validate_task_plan(
             errors.append(f"Task #{idx} is missing a title")
 
         day_number = task.get(TASK_DAY_FIELD)
+        week_number = task.get(TASK_WEEK_FIELD)
+        if (day_number is None) == (week_number is None):
+            errors.append(
+                f"Task #{idx} must specify exactly one of day number or week number"
+            )
+
         if day_number is not None:
             if (
                 isinstance(day_number, bool)
@@ -51,7 +61,6 @@ def validate_task_plan(
                     f"Task #{idx} day number exceeds the challenge duration"
                 )
 
-        week_number = task.get(TASK_WEEK_FIELD)
         if week_number is not None:
             if (
                 isinstance(week_number, bool)
@@ -69,10 +78,31 @@ def validate_task_plan(
                 )
 
         frequency = task.get(TASK_FREQUENCY_FIELD)
-        if frequency is not None and (
-            not isinstance(frequency, str) or not frequency.strip()
-        ):
+        if not isinstance(frequency, str) or frequency not in VALID_TASK_FREQUENCIES:
             errors.append(f"Task #{idx} has an invalid frequency")
+
+        target_value = task.get(TASK_TARGET_VALUE_FIELD)
+        if target_value is not None:
+            is_numeric = (
+                not isinstance(target_value, bool)
+                and isinstance(target_value, (int, float, Decimal))
+            )
+            try:
+                is_finite = is_numeric and math.isfinite(target_value)
+            except OverflowError:
+                is_finite = isinstance(target_value, int) and not isinstance(
+                    target_value, bool
+                )
+
+            if not is_finite or target_value < 0:
+                errors.append(f"Task #{idx} has an invalid target value")
+
+            measurement_unit = task.get(TASK_MEASUREMENT_UNIT_FIELD)
+            if (
+                not isinstance(measurement_unit, str)
+                or not measurement_unit.strip()
+            ):
+                errors.append(f"Task #{idx} has an invalid measurement unit")
 
     return TaskPlanValidationResult(
         is_valid=len(errors) == 0,
