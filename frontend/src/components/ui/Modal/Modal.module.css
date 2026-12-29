@@ -90,3 +90,17 @@
   background: rgba(50, 48, 62, 0.32);
   backdrop-filter: blur(3px);
 }
+
+/* Positioned from the rendered card's outer border box. The fixed layer
+   remains independent of the card's internal scrolling. */
+.cardBackdrop {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.cardBackdrop .dialog {
+  max-block-size: 100%;
+}

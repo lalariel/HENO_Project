@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useId,
   useRef,
   type ReactNode,
@@ -29,9 +30,39 @@ export function Modal({
 }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
   const contentRoot = open && scope === 'content'
     ? document.querySelector<HTMLElement>('[data-app-modal-root]')
     : null
+  const card = contentRoot?.parentElement?.querySelector<HTMLElement>('[data-modal-card]') ?? null
+
+  // Read the actual outer card, not the entire workspace. Track its live
+  // rectangle while open, including sidebar animations and mobile resizing.
+  useLayoutEffect(() => {
+    if (!open || !card) return
+    let frame = 0
+    let previous = ''
+    const update = () => {
+      const layer = backdropRef.current
+      if (!layer || !card.isConnected) return
+      const rect = card.getBoundingClientRect()
+      const radius = getComputedStyle(card).borderRadius
+      const signature = [rect.top, rect.left, rect.width, rect.height, radius].join('|')
+      if (signature !== previous) {
+        previous = signature
+        Object.assign(layer.style, {
+          top: `${rect.top}px`,
+          left: `${rect.left}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          borderRadius: radius,
+        })
+      }
+      frame = requestAnimationFrame(update)
+    }
+    update()
+    return () => cancelAnimationFrame(frame)
+  }, [open, card])
 
   useEffect(() => {
     if (!open) {
@@ -86,7 +117,9 @@ export function Modal({
   }
 
   return createPortal(
-    <div className={[styles.backdrop, contentRoot && styles.contentBackdrop].filter(Boolean).join(' ')} onMouseDown={onClose}>
+    <div ref={backdropRef}
+      className={[styles.backdrop, contentRoot && styles.contentBackdrop, card && styles.cardBackdrop].filter(Boolean).join(' ')}
+      onMouseDown={onClose}>
       <div
         ref={dialogRef}
         role="dialog"
