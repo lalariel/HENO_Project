@@ -113,7 +113,7 @@ export function TaskPlanSection({
                   {errors.length > 0 && <p className={styles.invalid} role="alert">{errors.join(' · ')}</p>}
                 </div>
                 <div className={styles.rowActions}>
-                  <IconActionButton label="עריכת משימה" aria-label={`עריכת ${task.title}`} onClick={() => requestEdit(task.id)}><ActionIcon kind="edit" /></IconActionButton>
+                  <IconActionButton label="עריכת משימה" aria-pressed={editingId === task.id} aria-label={`עריכת ${task.title}`} onClick={() => requestEdit(task.id)}><ActionIcon kind="edit" /></IconActionButton>
                   <IconActionButton label="מחיקת משימה" tone="danger" aria-label={`מחיקת ${task.title}`} onClick={() => setDeleteId(task.id)}><ActionIcon kind="delete" /></IconActionButton>
                 </div>
               </li>

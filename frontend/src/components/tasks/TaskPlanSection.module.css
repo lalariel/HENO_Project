@@ -98,24 +98,24 @@
 }
 
 .editing {
-  position: relative;
-  background: var(--color-primary-soft);
+  background: transparent;
 }
-.editing::before {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-block: 6px;
-  inline-size: 3px;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  content: '';
-}
-.editing .kindIcon { margin-inline-start: var(--space-2); }
 .editBadge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   margin-inline-start: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-2);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-size: var(--font-size-helper);
+  font-size: 12px;
   font-weight: var(--font-weight-medium);
+  line-height: 1.35;
+  vertical-align: middle;
 }
 .rowActions { gap: var(--space-2); }
+
+.editing .rowActions button[aria-pressed='true'] {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
