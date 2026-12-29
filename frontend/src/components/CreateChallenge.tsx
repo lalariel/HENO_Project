@@ -278,8 +278,6 @@ function CreateChallenge() {
                 challengeDuration={
                   form.duration_days ? Number(form.duration_days) : undefined
                 }
-                challengeStartDate={form.start_date || undefined}
-                challengeEndDate={form.end_date || undefined}
                 onTaskSubmit={handleTaskSubmit}
               />
 

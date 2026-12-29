@@ -9,8 +9,6 @@ export type ManualTaskErrors = Partial<
 
 interface ChallengeContext {
   durationDays?: number
-  startDate?: string
-  endDate?: string
 }
 
 const parsePositiveInteger = (value: string) => {
@@ -58,16 +56,10 @@ export function validateManualTask(
     }
   }
 
-  if (form.startTiming === 'specificDate') {
-    if (!form.specificDate) {
-      errors.specificDate = 'יש לבחור תאריך'
-    } else {
-      if (challenge.startDate && form.specificDate < challenge.startDate) {
-        errors.specificDate = 'התאריך חייב להיות בתוך תקופת האתגר'
-      }
-      if (challenge.endDate && form.specificDate > challenge.endDate) {
-        errors.specificDate = 'התאריך חייב להיות בתוך תקופת האתגר'
-      }
+  if (form.startTiming === 'specificDay') {
+    const day = parsePositiveInteger(form.specificDay)
+    if (!day || (challenge.durationDays && day > challenge.durationDays)) {
+      errors.specificDay = 'יש להזין יום תקין בתוך תקופת האתגר'
     }
   }
 
@@ -107,8 +99,8 @@ export function buildManualTask(form: ManualTaskFormData): ManualTaskData {
   if (form.frequency === 'challenge') {
     task.timesDuringChallenge = Number(form.timesDuringChallenge)
   }
-  if (form.startTiming === 'specificDate') {
-    task.specificDate = form.specificDate
+  if (form.startTiming === 'specificDay') {
+    task.specificDay = Number(form.specificDay)
   }
   if (form.startTiming === 'specificWeek') {
     task.specificWeek = Number(form.specificWeek)

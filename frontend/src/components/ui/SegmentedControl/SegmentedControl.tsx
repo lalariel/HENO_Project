@@ -20,6 +20,7 @@ export interface SegmentedControlProps {
   disabled?: boolean
   error?: ReactNode
   id?: string
+  compact?: boolean
 }
 
 export function SegmentedControl({
@@ -30,6 +31,7 @@ export function SegmentedControl({
   disabled = false,
   error,
   id,
+  compact = false,
 }: SegmentedControlProps) {
   const generatedId = useId()
   const controlId = id ?? `segmented-${generatedId}`
@@ -118,7 +120,7 @@ export function SegmentedControl({
         {label}
       </span>
       <div
-        className={styles.control}
+        className={[styles.control, compact && styles.compact].filter(Boolean).join(" ")}
         role="radiogroup"
         aria-labelledby={`${controlId}-label`}
         aria-invalid={error ? true : undefined}

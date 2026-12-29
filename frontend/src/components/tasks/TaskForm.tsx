@@ -1,277 +1,116 @@
 import { useState } from 'react'
-import { Button, Input, SegmentedControl } from '../ui'
-import type {
-  ManualTaskData,
-  ManualTaskFormData,
-  ManualTaskFrequency,
-  ManualTaskStartTiming,
-} from '../../types/task'
+import { Button, Input, SegmentedControl, Tooltip } from '../ui'
+import type { ManualTaskData, ManualTaskFormData } from '../../types/task'
 import { initialManualTaskForm } from '../../types/task'
-import {
-  buildManualTask,
-  validateManualTask,
-  type ManualTaskErrors,
-} from '../../utils/manualTaskValidation'
+import { buildManualTask, validateManualTask } from '../../utils/manualTaskValidation'
+import { TaskKindIcon } from './TaskKindIcon'
 import styles from './TaskForm.module.css'
 
 interface TaskFormProps {
   challengeDuration?: number
-  challengeStartDate?: string
-  challengeEndDate?: string
+  form: ManualTaskFormData
+  onChange: (form: ManualTaskFormData) => void
   onSubmit: (task: ManualTaskData) => void
-  onCancel: () => void
 }
 
 const kindOptions = [
-  { value: 'execution', label: 'משימת ביצוע' },
-  { value: 'quantitative', label: 'משימה כמותית' },
+  { value: 'execution', label: <span className={styles.kindLabel}><TaskKindIcon kind="execution" /> משימת ביצוע</span> },
+  { value: 'quantitative', label: <span className={styles.kindLabel}><TaskKindIcon kind="quantitative" /> משימה כמותית</span> },
 ]
-
 const frequencyOptions = [
   { value: 'daily', label: 'בכל יום' },
-  { value: 'weekly', label: 'X פעמים בשבוע' },
-  { value: 'challenge', label: 'X פעמים במהלך האתגר' },
-  { value: 'once', label: 'פעם אחת' },
+  { value: 'weekly', label: 'פעמים בשבוע' },
+  { value: 'challenge', label: 'פעמים באתגר' },
 ]
-
 const startTimingOptions = [
   { value: 'challengeStart', label: 'מתחילת האתגר' },
-  { value: 'specificDate', label: 'מיום מסוים' },
+  { value: 'specificDay', label: 'מיום מסוים' },
   { value: 'specificWeek', label: 'משבוע מסוים' },
 ]
 
-export function TaskForm({
-  challengeDuration,
-  challengeStartDate,
-  challengeEndDate,
-  onSubmit,
-  onCancel,
-}: TaskFormProps) {
-  const [form, setForm] =
-    useState<ManualTaskFormData>(initialManualTaskForm)
-  const [errors, setErrors] = useState<ManualTaskErrors>({})
+export function TaskForm({ challengeDuration, form, onChange, onSubmit }: TaskFormProps) {
   const [submitted, setSubmitted] = useState(false)
-
-  const updateField = <K extends keyof ManualTaskFormData>(
-    field: K,
-    value: ManualTaskFormData[K],
-  ) => {
+  const errors = submitted ? validateManualTask(form, { durationDays: challengeDuration }) : {}
+  const updateField = <K extends keyof ManualTaskFormData>(field: K, value: ManualTaskFormData[K]) => {
     const next = { ...form, [field]: value }
-    setForm(next)
-    if (submitted) {
-      setErrors(
-        validateManualTask(next, {
-          durationDays: challengeDuration,
-          startDate: challengeStartDate,
-          endDate: challengeEndDate,
-        }),
-      )
+    // Keep inactive fields from becoming hidden, unsaved data.
+    if (field === 'kind' && value === 'execution') {
+      next.unit = ''
+      next.target = ''
     }
+    if (field === 'frequency') {
+      if (value !== 'weekly') next.timesPerWeek = ''
+      if (value !== 'challenge') next.timesDuringChallenge = ''
+    }
+    if (field === 'startTiming') {
+      if (value !== 'specificDay') next.specificDay = ''
+      if (value !== 'specificWeek') next.specificWeek = ''
+    }
+    onChange(next)
   }
 
   const handleSubmit = () => {
     setSubmitted(true)
-    const nextErrors = validateManualTask(form, {
-      durationDays: challengeDuration,
-      startDate: challengeStartDate,
-      endDate: challengeEndDate,
-    })
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) {
-      return
-    }
+    if (Object.keys(validateManualTask(form, { durationDays: challengeDuration })).length) return
     onSubmit(buildManualTask(form))
+    onChange({ ...initialManualTaskForm })
+    setSubmitted(false)
   }
 
   return (
     <div className={styles.form} aria-label="טופס משימה">
-      <div className={styles.segmented}>
-        <SegmentedControl
-          id="task-kind"
-          label="סוג משימה"
-          options={kindOptions}
-          value={form.kind}
-          onChange={(value) =>
-            updateField('kind', value as ManualTaskFormData['kind'])
-          }
-        />
+      <h4 className={styles.heading}>הוספת משימה ידנית</h4>
+      <div className={styles.firstRow}>
+        <SegmentedControl id="task-kind" compact label="סוג משימה" options={kindOptions}
+          value={form.kind} onChange={value => updateField('kind', value as ManualTaskFormData['kind'])} />
+        <Input id="task-title" label="כותרת המשימה" value={form.title}
+          onChange={e => updateField('title', e.target.value)} required error={errors.title} fullWidth />
       </div>
-
-      <div className={styles.fullWidth}>
-        <Input
-          id="task-title"
-          label="כותרת המשימה"
-          value={form.title}
-          onChange={(event) => updateField('title', event.target.value)}
-          required
-          error={errors.title}
-          fullWidth
-        />
-      </div>
-
-      <div className={styles.fullWidth}>
-        <Input
-          id="task-description"
-          label="תיאור קצר"
-          multiline
-          rows={3}
-          value={form.description}
-          onChange={(event) =>
-            updateField('description', event.target.value)
-          }
-          fullWidth
-        />
-      </div>
-
-      {form.kind === 'quantitative' ? (
-        <>
-          <Input
-            id="task-unit"
-            label="יחידת מדידה"
-            value={form.unit}
-            onChange={(event) => updateField('unit', event.target.value)}
-            required
-            error={errors.unit}
-            fullWidth
-          />
-          <Input
-            id="task-target"
-            label="ערך יעד אופציונלי"
-            type="number"
-            min="0"
-            step="any"
-            value={form.target}
-            onChange={(event) => updateField('target', event.target.value)}
-            error={errors.target}
-            fullWidth
-          />
-        </>
-      ) : null}
-
-      <div className={styles.segmented}>
-        <SegmentedControl
-          id="task-frequency"
-          label="תדירות ביצוע"
-          options={frequencyOptions}
-          value={form.frequency}
-          onChange={(value) =>
-            updateField(
-              'frequency',
-              value as ManualTaskFrequency,
-            )
-          }
-        />
-      </div>
-
-      {form.frequency === 'weekly' ? (
-        <div className={styles.fullWidth}>
-          <Input
-            id="task-times-weekly"
-            label="מספר הפעמים בשבוע"
-            type="number"
-            min="1"
-            max="7"
-            step="1"
-            value={form.timesPerWeek}
-            onChange={(event) =>
-              updateField('timesPerWeek', event.target.value)
-            }
-            required
-            error={errors.timesPerWeek}
-            fullWidth
-          />
+      <Input id="task-description" label="תיאור קצר" multiline rows={2} value={form.description}
+        onChange={e => updateField('description', e.target.value)} fullWidth />
+      {form.kind === 'quantitative' && (
+        <div className={styles.equalRow}>
+          <Input id="task-unit" label="יחידת מדידה" value={form.unit}
+            onChange={e => updateField('unit', e.target.value)} required error={errors.unit} fullWidth />
+          <Input id="task-target" label="ערך יעד (אופציונלי)" type="number" min="0" step="any"
+            value={form.target} onChange={e => updateField('target', e.target.value)} error={errors.target} fullWidth />
         </div>
-      ) : null}
-
-      {form.frequency === 'challenge' ? (
-        <div className={styles.fullWidth}>
-          <Input
-            id="task-times-challenge"
-            label="מספר הפעמים במהלך האתגר"
-            type="number"
-            min="1"
-            step="1"
-            value={form.timesDuringChallenge}
-            onChange={(event) =>
-              updateField('timesDuringChallenge', event.target.value)
-            }
-            required
-            error={errors.timesDuringChallenge}
-            fullWidth
-          />
-        </div>
-      ) : null}
-
-      <div className={styles.segmented}>
-        <SegmentedControl
-          id="task-start-timing"
-          label={
-            form.frequency === 'once'
-              ? 'מועד הביצוע'
-              : 'מועד התחלת המשימה'
-          }
-          options={startTimingOptions}
-          value={form.startTiming}
-          onChange={(value) =>
-            updateField(
-              'startTiming',
-              value as ManualTaskStartTiming,
-            )
-          }
-        />
+      )}
+      <div className={styles.scheduleRow}>
+        <SegmentedControl id="task-frequency" compact label="תדירות ביצוע" options={frequencyOptions}
+          value={form.frequency} onChange={value => updateField('frequency', value as ManualTaskFormData['frequency'])} />
+        {form.frequency === 'weekly' && (
+          <Input id="task-times-weekly" label="מספר פעמים בשבוע" type="number" min="1" max="7" step="1"
+            value={form.timesPerWeek} onChange={e => updateField('timesPerWeek', e.target.value)}
+            required error={errors.timesPerWeek} fullWidth />
+        )}
+        {form.frequency === 'challenge' && (
+          <Input id="task-times-challenge" label="מספר פעמים באתגר" type="number" min="1" step="1"
+            value={form.timesDuringChallenge} onChange={e => updateField('timesDuringChallenge', e.target.value)}
+            required error={errors.timesDuringChallenge} fullWidth />
+        )}
       </div>
-
-      {form.startTiming === 'specificDate' ? (
-        <div className={styles.fullWidth}>
-          <Input
-            id="task-specific-date"
-            label={
-              form.frequency === 'once' ? 'תאריך הביצוע' : 'תאריך התחלה'
-            }
-            type="date"
-            value={form.specificDate}
-            onChange={(event) =>
-              updateField('specificDate', event.target.value)
-            }
-            required
-            error={errors.specificDate}
-            fullWidth
-          />
-        </div>
-      ) : null}
-
-      {form.startTiming === 'specificWeek' ? (
-        <div className={styles.fullWidth}>
-          <Input
-            id="task-specific-week"
-            label="מספר השבוע"
-            type="number"
-            min="1"
-            step="1"
-            value={form.specificWeek}
-            onChange={(event) =>
-              updateField('specificWeek', event.target.value)
-            }
-            required
-            error={errors.specificWeek}
-            fullWidth
-          />
-        </div>
-      ) : null}
-
-      {submitted && Object.keys(errors).length > 0 ? (
-        <p className={styles.errorSummary} role="alert">
-          יש לתקן את השדות המסומנים
-        </p>
-      ) : null}
-
+      <div className={styles.scheduleRow}>
+        <SegmentedControl id="task-start-timing" compact label="מועד התחלת המשימה" options={startTimingOptions}
+          value={form.startTiming} onChange={value => updateField('startTiming', value as ManualTaskFormData['startTiming'])} />
+        {form.startTiming === 'specificDay' && (
+          <Input id="task-specific-day" label="מספר היום באתגר" type="number" min="1" max={challengeDuration || undefined} step="1"
+            value={form.specificDay} onChange={e => updateField('specificDay', e.target.value)} required error={errors.specificDay} fullWidth />
+        )}
+        {form.startTiming === 'specificWeek' && (
+          <Input id="task-specific-week" label="מספר השבוע באתגר" type="number" min="1" max={challengeDuration ? Math.ceil(challengeDuration / 7) : undefined} step="1"
+            value={form.specificWeek} onChange={e => updateField('specificWeek', e.target.value)} required error={errors.specificWeek} fullWidth />
+        )}
+      </div>
+      {submitted && Object.keys(errors).length > 0 && (
+        <p className={styles.errorSummary} role="alert">יש לתקן את השדות המסומנים</p>
+      )}
       <div className={styles.actions}>
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          ביטול
-        </Button>
-        <Button type="button" variant="primary" onClick={handleSubmit}>
-          שמירת משימה
-        </Button>
+        <Tooltip label="הוספת משימה" position="top">
+          <Button type="button" variant="primary" size="sm" onClick={handleSubmit} startIcon={
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+          }>הוסף משימה לתוכנית</Button>
+        </Tooltip>
       </div>
     </div>
   )

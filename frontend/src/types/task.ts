@@ -4,11 +4,10 @@ export type ManualTaskFrequency =
   | 'daily'
   | 'weekly'
   | 'challenge'
-  | 'once'
 
 export type ManualTaskStartTiming =
   | 'challengeStart'
-  | 'specificDate'
+  | 'specificDay'
   | 'specificWeek'
 
 export interface ManualTaskData {
@@ -21,7 +20,7 @@ export interface ManualTaskData {
   timesPerWeek?: number
   timesDuringChallenge?: number
   startTiming: ManualTaskStartTiming
-  specificDate?: string
+  specificDay?: number
   specificWeek?: number
 }
 
@@ -35,7 +34,7 @@ export interface ManualTaskFormData {
   timesPerWeek: string
   timesDuringChallenge: string
   startTiming: ManualTaskStartTiming
-  specificDate: string
+  specificDay: string
   specificWeek: string
 }
 
@@ -49,6 +48,6 @@ export const initialManualTaskForm: ManualTaskFormData = {
   timesPerWeek: '',
   timesDuringChallenge: '',
   startTiming: 'challengeStart',
-  specificDate: '',
+  specificDay: '',
   specificWeek: '',
 }

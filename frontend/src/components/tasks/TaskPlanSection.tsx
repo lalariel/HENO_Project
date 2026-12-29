@@ -1,28 +1,23 @@
 import { useState } from 'react'
 import type { ManualTaskData } from '../../types/task'
-import { Button } from '../ui'
+import { initialManualTaskForm } from '../../types/task'
 import { TaskForm } from './TaskForm'
 import styles from './TaskPlanSection.module.css'
 
 interface TaskPlanSectionProps {
   challengeDuration?: number
-  challengeStartDate?: string
-  challengeEndDate?: string
   onTaskSubmit: (task: ManualTaskData) => void
 }
 
 export function TaskPlanSection({
   challengeDuration,
-  challengeStartDate,
-  challengeEndDate,
   onTaskSubmit,
 }: TaskPlanSectionProps) {
   const [expanded, setExpanded] = useState(false)
-  const [formOpen, setFormOpen] = useState(false)
+  const [form, setForm] = useState(initialManualTaskForm)
 
   const handleTaskSubmit = (task: ManualTaskData) => {
     onTaskSubmit(task)
-    setFormOpen(false)
   }
 
   return (
@@ -65,28 +60,10 @@ export function TaskPlanSection({
         </svg>
       </button>
 
-      {expanded ? (
-        <div id="task-plan-panel" className={styles.panel}>
-          <div className={styles.addRow}>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setFormOpen(true)}
-            >
-              הוספת משימה
-            </Button>
-          </div>
-          {formOpen ? (
-            <TaskForm
-              challengeDuration={challengeDuration}
-              challengeStartDate={challengeStartDate}
-              challengeEndDate={challengeEndDate}
-              onSubmit={handleTaskSubmit}
-              onCancel={() => setFormOpen(false)}
-            />
-          ) : null}
-        </div>
-      ) : null}
+      <div id="task-plan-panel" className={styles.panel} hidden={!expanded}>
+        <TaskForm challengeDuration={challengeDuration} form={form}
+          onChange={setForm} onSubmit={handleTaskSubmit} />
+      </div>
     </section>
   )
 }
