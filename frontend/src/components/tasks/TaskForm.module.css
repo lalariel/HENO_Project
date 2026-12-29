@@ -32,6 +32,7 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  gap: var(--space-2);
 }
 .errorSummary {
   margin: 0;
@@ -41,6 +42,7 @@
 @container (max-width: 600px) {
   .firstRow, .equalRow, .scheduleRow { grid-template-columns: minmax(0, 1fr); }
 }
+
 
 .form textarea {
   block-size: 64px;
