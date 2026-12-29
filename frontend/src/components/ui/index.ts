@@ -7,4 +7,5 @@ export * from './TargetLoader'
 export * from './AppBackground'
 export * from './AuthLayout'
 export * from './Modal'
+export * from './SegmentedControl'
 export { Tooltip } from './Tooltip';

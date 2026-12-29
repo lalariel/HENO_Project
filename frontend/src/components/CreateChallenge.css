@@ -36,6 +36,7 @@
 .challenge-form-grid > :has(textarea) { grid-column:span 3 }
 .challenge-form-grid > :has(#challenge-tags),
 .challenge-form-grid > .challenge-section-title { grid-column:1 / -1 }
+.challenge-form-grid > section { grid-column:1 / -1 }
 .challenge-form-grid textarea { block-size:112px; min-block-size:112px; font-size:15px; padding-block:9px }
 .challenge-form-grid label { font-size:14px }
 .challenge-section-title { border-top:1px solid var(--color-border-subtle); padding-top:24px; margin-top:6px }
@@ -59,4 +60,11 @@
   border-top: none;
   padding-top: 0;
   margin-top: 0;
+}
+
+.challenge-form-grid > .challenge-task-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-text-success);
+  font-size: var(--font-size-helper);
 }
