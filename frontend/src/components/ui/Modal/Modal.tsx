@@ -15,7 +15,7 @@ export interface ModalProps {
   children: ReactNode
   onClose: () => void
   footer?: ReactNode
-  size?: 'default' | 'compact'
+  size?: 'default' | 'compact' | 'wide'
   scope?: 'viewport' | 'content'
 }
 
@@ -126,7 +126,7 @@ export function Modal({
         aria-modal={contentRoot ? undefined : true}
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={[styles.dialog, size === 'compact' && styles.compact].filter(Boolean).join(' ')}
+        className={[styles.dialog, size === 'compact' && styles.compact, size === 'wide' && styles.wide].filter(Boolean).join(' ')}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className={styles.header}>

@@ -443,9 +443,8 @@ function CreateChallenge() {
           </Button>
         </footer>
       </form>
-      <Modal scope="content" title="תצוגה מקדימה של תוכנית המשימות" open={previewOpen} onClose={closePreview}
-        footer={<Button type="button" variant="primary" onClick={closePreview}>חזרה לעריכה</Button>}>
-        <TaskPlanPreview tasks={tasks} duration={Number(form.duration_days)} startDate={form.start_date} />
+      <Modal scope="content" size="wide" title="תצוגה מקדימה של תוכנית המשימות" open={previewOpen} onClose={closePreview}>
+        <TaskPlanPreview tasks={tasks} duration={Number(form.duration_days)} startDate={form.start_date} scrollable />
       </Modal>
     </PageCard>
   );

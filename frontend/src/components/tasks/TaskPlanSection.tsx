@@ -110,7 +110,7 @@ export function TaskPlanSection({
                   <div className={styles.meta}>
                     {task.kind === 'quantitative' && <span>{task.target !== undefined ? `${task.target} ` : ''}{task.unit}</span>}
                     <span>{frequencyLabel(task)}</span><span>{startLabel(task)}</span>
-                    {count !== null && errors.length === 0 && <span>{count} ביצועים</span>}
+                    {(task.frequency === 'weekly' || task.frequency === 'daily') && count !== null && count > 1 && errors.length === 0 && <span>סה״כ {count} ביצועים בתקופה</span>}
                   </div>
                   {errors.length > 0 && <ValidationMessage>{errors.join(' · ')}</ValidationMessage>}
                 </div>
