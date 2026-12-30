@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -6,6 +6,7 @@ from httpx import RequestError
 from postgrest.exceptions import APIError
 
 from app.models.challenge_publish import PublishChallengeRequest
+from app.models.challenge_status import ChallengeStatus, can_transition
 from app.services.auth import get_current_user_id
 from app.services.supabase_client import get_supabase
 from app.services.task_plan_validation import validate_task_plan
@@ -16,8 +17,8 @@ logger = logging.getLogger(__name__)
 # These constants match the challenge publishing contract.
 CHALLENGES_TABLE = "challenges"
 TASKS_TABLE = "challenge_tasks"
-DRAFT_STATUS = "draft"
-PUBLISHED_STATUS = "published"
+DRAFT_STATUS = ChallengeStatus.DRAFT.value
+PUBLISHED_STATUS = ChallengeStatus.PUBLISHED.value
 
 router = APIRouter(tags=["Challenges"])
 
@@ -59,7 +60,7 @@ def publish_challenge(
                 detail="Challenge is already published",
             )
 
-        if challenge.get("status") != DRAFT_STATUS:
+        if not can_transition(challenge.get("status"), PUBLISHED_STATUS):
             raise HTTPException(
                 status_code=409,
                 detail="Only draft challenges can be published",
@@ -162,3 +163,4 @@ def publish_challenge(
             status_code=500,
             detail="Failed to publish challenge",
         )
+
