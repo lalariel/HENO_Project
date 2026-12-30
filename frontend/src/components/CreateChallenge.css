@@ -33,7 +33,9 @@
   padding-block:16px 32px;
 }
 .challenge-form-grid > * { grid-column:span 2; min-width:0 }
-.challenge-form-grid > :has(textarea) { grid-column:span 3 }
+.challenge-form-grid > :has(textarea),
+.challenge-form-grid > :has(#challenge-start-date),
+.challenge-form-grid > :has(#challenge-end-date) { grid-column:span 3 }
 .challenge-form-grid > :has(#challenge-tags),
 .challenge-form-grid > .challenge-section-title { grid-column:1 / -1 }
 .challenge-form-grid > section { grid-column:1 / -1 }

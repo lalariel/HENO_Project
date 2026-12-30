@@ -14,7 +14,6 @@ export interface ChallengeCreate {
   tasks?: TaskCreatePayload[]
 
   // Optional fields
-  task_frequency?: string | null
   start_date?: string | null
   end_date?: string | null
   tags?: string[]
@@ -30,7 +29,6 @@ export interface ChallengeFormData {
   goal: string
   category: string
   duration_days: string
-  task_frequency: string
   start_date: string
   end_date: string
   tags: string
@@ -45,7 +43,6 @@ export const initialChallengeForm: ChallengeFormData = {
   goal: '',
   category: '',
   duration_days: '',
-  task_frequency: '',
   start_date: '',
   end_date: '',
   tags: '',

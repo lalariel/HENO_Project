@@ -35,7 +35,6 @@ export function buildChallengePayload(
     category: form.category.trim(),
     duration_days: Number(form.duration_days),
 
-    task_frequency: form.task_frequency || null,
     start_date: form.start_date || null,
     end_date: challengeEndDate(form.start_date, form.duration_days) || null,
 

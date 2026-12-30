@@ -23,12 +23,6 @@ import { initialManualTaskForm, type ManualTaskItem, type ManualTaskFormData } f
 import { manualTaskToForm, validateManualTask } from "../utils/manualTaskValidation";
 import "./CreateChallenge.css";
 
-const frequencyOptions = [
-  { value: "daily", label: "יומית" },
-  { value: "weekly", label: "שבועית" },
-  { value: "monthly", label: "חודשית" },
-];
-
 const challengeTypeOptions = [
   { value: "private", label: "אתגר פרטי" },
   { value: "group", label: "אתגר קבוצתי" },
@@ -288,18 +282,6 @@ function CreateChallenge() {
                   תכנון האתגר
                 </h3>
               </div>
-
-              <Select
-                id="challenge-frequency"
-                label="תדירות משימות"
-                value={form.task_frequency}
-                placeholder="בחרי תדירות"
-                options={frequencyOptions}
-                onChange={(event) =>
-                  updateField("task_frequency", event.target.value)
-                }
-                fullWidth
-              />
 
               <Input
                 id="challenge-start-date"
