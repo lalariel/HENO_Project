@@ -91,7 +91,6 @@
 .meta span + span::before { content: '·'; margin-inline-end: var(--space-2); }
 .rowActions { display: flex; align-items: center; gap: var(--space-1); }
 
-.invalid { color: var(--color-text-error); font-size: var(--font-size-helper); margin: 0; }
 @media (max-width: 540px) {
   .taskRow { grid-template-columns: auto minmax(0, 1fr); }
   .rowActions { grid-column: 2; }

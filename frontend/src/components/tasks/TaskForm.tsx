@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Button, Input, SegmentedControl } from '../ui'
+import { useRef, useState } from 'react'
+import { Button, Input, SegmentedControl, ValidationMessage } from '../ui'
 import type { ManualTaskData, ManualTaskFormData } from '../../types/task'
 import { initialManualTaskForm } from '../../types/task'
 import { buildManualTask, validateManualTask } from '../../utils/manualTaskValidation'
@@ -33,6 +33,7 @@ const startTimingOptions = [
 
 export function TaskForm({ challengeDuration, form, onChange, onSubmit, editing = false, onCancelEdit, showErrors = false }: TaskFormProps) {
   const [submitted, setSubmitted] = useState(false)
+  const formRef = useRef<HTMLDivElement>(null)
   const errors = submitted || showErrors ? validateManualTask(form, { durationDays: challengeDuration }) : {}
   const updateField = <K extends keyof ManualTaskFormData>(field: K, value: ManualTaskFormData[K]) => {
     const next = { ...form, [field]: value }
@@ -54,14 +55,21 @@ export function TaskForm({ challengeDuration, form, onChange, onSubmit, editing 
 
   const handleSubmit = () => {
     setSubmitted(true)
-    if (Object.keys(validateManualTask(form, { durationDays: challengeDuration })).length) return
+    if (Object.keys(validateManualTask(form, { durationDays: challengeDuration })).length) {
+      requestAnimationFrame(() => {
+        const firstInvalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        firstInvalid?.focus({ preventScroll: true })
+        firstInvalid?.scrollIntoView({ block: 'nearest' })
+      })
+      return
+    }
     onSubmit(buildManualTask(form))
     onChange({ ...initialManualTaskForm })
     setSubmitted(false)
   }
 
   return (
-    <div className={styles.form} aria-label="טופס משימה">
+    <div ref={formRef} className={styles.form} aria-label="טופס משימה">
       <h4 className={styles.heading}>{editing ? "עריכת משימה" : "הוספת משימה ידנית"}</h4>
       <div className={styles.firstRow}>
         <SegmentedControl id="task-kind" compact label="סוג משימה" options={kindOptions}
@@ -106,7 +114,7 @@ export function TaskForm({ challengeDuration, form, onChange, onSubmit, editing 
         )}
       </div>
       {(submitted || showErrors) && Object.keys(errors).length > 0 && (
-        <p className={styles.errorSummary} role="alert">יש לתקן את השדות המסומנים</p>
+        <ValidationMessage>יש לתקן את השדות המסומנים</ValidationMessage>
       )}
       <div className={styles.actions}>
         {editing && <Button type="button" variant="ghost" size="sm" onClick={() => { setSubmitted(false); onCancelEdit?.() }}>ביטול עריכה</Button>}

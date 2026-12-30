@@ -10,3 +10,5 @@ export * from './Modal'
 export * from './SegmentedControl'
 export { Tooltip } from './Tooltip';
 export * from './IconActionButton'
+
+export * from './ValidationMessage/ValidationMessage'

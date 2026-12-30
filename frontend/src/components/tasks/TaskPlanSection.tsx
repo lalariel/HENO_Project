@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { ManualTaskData, ManualTaskFormData, ManualTaskItem } from '../../types/task'
 import { initialManualTaskForm } from '../../types/task'
-import { Button, Modal, IconActionButton } from '../ui'
+import { Button, Modal, IconActionButton, ValidationMessage } from '../ui'
 import { manualTaskToForm, validateManualTask } from '../../utils/manualTaskValidation'
 import { countTaskOccurrences } from '../../utils/manualTaskSchedule'
 import { TaskForm } from './TaskForm'
@@ -110,7 +110,7 @@ export function TaskPlanSection({
                     <span>{frequencyLabel(task)}</span><span>{startLabel(task)}</span>
                     {count !== null && errors.length === 0 && <span>{count} ביצועים</span>}
                   </div>
-                  {errors.length > 0 && <p className={styles.invalid} role="alert">{errors.join(' · ')}</p>}
+                  {errors.length > 0 && <ValidationMessage>{errors.join(' · ')}</ValidationMessage>}
                 </div>
                 <div className={styles.rowActions}>
                   <IconActionButton label="עריכת משימה" aria-pressed={editingId === task.id} aria-label={`עריכת ${task.title}`} onClick={() => requestEdit(task.id)}><ActionIcon kind="edit" /></IconActionButton>
@@ -120,7 +120,7 @@ export function TaskPlanSection({
             })}
           </ul>
         )}
-        {issue && <p className={styles.invalid} role="alert">{issue}</p>}
+        {issue && <ValidationMessage>{issue}</ValidationMessage>}
         <div id="task-plan-panel" hidden={!open}>
         <TaskForm key={editingId ?? 'new'} challengeDuration={challengeDuration} form={form}
           onChange={onFormChange} onSubmit={submitTask} editing={Boolean(editingId)}
