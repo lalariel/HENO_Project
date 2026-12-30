@@ -13,7 +13,7 @@ TASK_WEEK_FIELD = "week_number"
 TASK_FREQUENCY_FIELD = "frequency"
 TASK_MEASUREMENT_UNIT_FIELD = "measurement_unit"
 TASK_TARGET_VALUE_FIELD = "target_value"
-VALID_TASK_FREQUENCIES = {"once", "daily", "weekly"}
+VALID_TASK_FREQUENCIES = {"once", "daily", "weekly", "challenge"}
 
 
 def validate_task_plan(
@@ -80,6 +80,29 @@ def validate_task_plan(
         frequency = task.get(TASK_FREQUENCY_FIELD)
         if not isinstance(frequency, str) or frequency not in VALID_TASK_FREQUENCIES:
             errors.append(f"Task #{idx} has an invalid frequency")
+
+        count = task.get("frequency_count", 1 if frequency == "weekly" else None)
+        if frequency in ("weekly", "challenge"):
+            valid_count = isinstance(count, int) and not isinstance(count, bool) and count > 0
+            if not valid_count or (frequency == "weekly" and count > 7):
+                errors.append(f"Task #{idx} has an invalid frequency count")
+            elif frequency == "challenge" and challenge_duration_days is not None:
+                start = day_number if type(day_number) is int else (
+                    (week_number - 1) * 7 + 1 if type(week_number) is int else None
+                )
+                if start is not None and count > challenge_duration_days - start + 1:
+                    errors.append(f"Task #{idx} frequency count exceeds remaining challenge days")
+        elif count is not None:
+            errors.append(f"Task #{idx} has an unexpected frequency count")
+
+        kind = task.get("task_kind")
+        unit = task.get(TASK_MEASUREMENT_UNIT_FIELD)
+        if kind is not None and kind not in ("execution", "quantitative"):
+            errors.append(f"Task #{idx} has an invalid task kind")
+        if kind == "quantitative" and (not isinstance(unit, str) or not unit.strip()):
+            errors.append(f"Task #{idx} is missing a measurement unit")
+        if kind == "execution" and (unit or task.get(TASK_TARGET_VALUE_FIELD) is not None):
+            errors.append(f"Task #{idx} execution task cannot have a measurement")
 
         target_value = task.get(TASK_TARGET_VALUE_FIELD)
         if target_value is not None:

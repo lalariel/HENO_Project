@@ -1,3 +1,4 @@
+import type { SavedTask, TaskCreatePayload } from './task'
 
 export type ChallengeType = 'private' | 'group' | 'public'
 
@@ -9,6 +10,8 @@ export interface ChallengeCreate {
   goal: string
   category: string
   duration_days: number
+
+  tasks?: TaskCreatePayload[]
 
   // Optional fields
   task_frequency?: string | null
@@ -49,4 +52,12 @@ export const initialChallengeForm: ChallengeFormData = {
   challenge_type: 'private',
   min_participants: '',
   max_participants: '',
+}
+
+export interface SavedChallenge {
+  id: string
+  name: string
+  status: string
+  duration_days: number
+  tasks: SavedTask[]
 }

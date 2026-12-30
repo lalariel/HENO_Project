@@ -26,11 +26,24 @@ def create_challenge(
         supabase = get_supabase()
 
         challenge_data = challenge.model_dump(
-            mode="json"
+            mode="json", exclude={"tasks"}
         )
 
         challenge_data["creator_id"] = user_id
         challenge_data["status"] = "draft"
+
+        if challenge.tasks:
+            # PostgreSQL function executes both inserts in a single transaction.
+            response = supabase.rpc(
+                "create_challenge_with_tasks",
+                {
+                    "p_challenge": challenge_data,
+                    "p_tasks": [task.model_dump(mode="json") for task in challenge.tasks],
+                },
+            ).execute()
+            if not isinstance(response.data, dict) or not response.data.get("id"):
+                raise HTTPException(status_code=500, detail="Challenge was not created")
+            return response.data
 
         response = (
             supabase
@@ -45,7 +58,7 @@ def create_challenge(
                 detail="Challenge was not created",
             )
 
-        return response.data[0]
+        return {**response.data[0], "tasks": []}
 
     except HTTPException:
         raise

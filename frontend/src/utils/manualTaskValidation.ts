@@ -71,7 +71,7 @@ export function validateManualTask(
     const duration = challenge.durationDays
     const maxWeek = duration ? Math.ceil(duration / 7) : null
     if (!week) {
-      errors.specificWeek = 'מספר השבוע חייב להיות חיובי'
+      errors.specificWeek = 'מספר השבוע חייב להיות חיובי ובטווח משך האתגר'
     } else if (maxWeek && week > maxWeek) {
       errors.specificWeek = 'מספר השבוע לא יכול להיות גדול ממשך האתגר'
     }

@@ -2,8 +2,11 @@
 import type {
   ChallengeCreate,
   ChallengeFormData,
+  SavedChallenge,
 } from '../types/challenge'
 
+import type { ManualTaskData } from '../types/task'
+import { toTaskPayload } from '../utils/taskApiMapping'
 import { getSession } from './authService'
 
 const API_URL =
@@ -20,9 +23,11 @@ export class ChallengeApiError extends Error {
 }
 
 export function buildChallengePayload(
-  form: ChallengeFormData
+  form: ChallengeFormData,
+  tasks: readonly ManualTaskData[] = []
 ): ChallengeCreate {
   return {
+    tasks: tasks.map(toTaskPayload),
     name: form.name.trim(),
     description: form.description.trim(),
     goal: form.goal.trim(),
@@ -81,7 +86,7 @@ function getErrorMessage(status: number): string {
 
 export async function createChallenge(
   payload: ChallengeCreate
-): Promise<unknown> {
+): Promise<SavedChallenge> {
   const session = await getSession()
   const token = session?.access_token
 
@@ -117,5 +122,15 @@ export async function createChallenge(
     )
   }
 
-  return response.json()
+  const saved = await response.json().catch(() => null) as SavedChallenge | null
+  if (!saved || typeof saved.id !== 'string' || typeof saved.name !== 'string' ||
+      saved.status !== 'draft' || saved.duration_days !== payload.duration_days ||
+      !Array.isArray(saved.tasks) || saved.tasks.length !== (payload.tasks?.length ?? 0) ||
+      saved.tasks.some(task => !task || typeof task.id !== 'string' || task.challenge_id !== saved.id)) {
+    throw new ChallengeApiError(
+      'לא ניתן לאמת את השמירה. בדקי באתגרים שלי לפני ניסיון נוסף.',
+      response.status
+    )
+  }
+  return saved
 }

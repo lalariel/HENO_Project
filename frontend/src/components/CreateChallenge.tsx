@@ -122,20 +122,14 @@ function CreateChallenge() {
       requestAnimationFrame(() => document.getElementById("task-plan-panel")?.scrollIntoView({ block: "center" }));
       return;
     }
-    // AB#104: the current challenge API cannot persist a task plan.
-    // Never report a successful draft save if its tasks would be discarded.
-    if (tasks.length > 0) {
-      const message = "תוכנית המשימות זמינה לעריכה, אך שמירתה לשרת תתאפשר לאחר השלמת החיבור לשרת.";
-      setTaskIssue(message);
-      setErrorMessage(message);
-      return;
-    }
     setLoading(true);
 
     try {
-      const payload = buildChallengePayload(form);
-      await createChallenge(payload);
-      setSuccessMessage("האתגר נשמר בהצלחה כטיוטה!");
+      const payload = buildChallengePayload(form, tasks);
+      const saved = await createChallenge(payload);
+      setSuccessMessage(`האתגר נשמר בהצלחה כטיוטה! נשמרו ${saved.tasks.length} משימות.`);
+      setTasks([]);
+      setEditingTaskId(null);
       setForm(initialChallengeForm);
       setErrors({});
       setSubmitted(false);

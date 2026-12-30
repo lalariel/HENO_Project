@@ -56,6 +56,10 @@ def create_challenge_task(
             )
 
         duration = challenge["duration_days"]
+        try:
+            task.validate_duration(duration)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
 
         if (
             task.day_number is not None
@@ -129,3 +133,39 @@ def create_challenge_task(
             detail="Failed to create task",
         )
 
+
+
+@router.get("/{challenge_id}/tasks")
+def get_challenge_tasks(
+    challenge_id: UUID,
+    user_id: str = Depends(get_current_user_id),
+):
+    try:
+        supabase = get_supabase()
+        challenge = (
+            supabase.table("challenges")
+            .select("id, creator_id")
+            .eq("id", str(challenge_id))
+            .limit(1)
+            .execute()
+        )
+        if not challenge.data:
+            raise HTTPException(status_code=404, detail="Challenge not found")
+        if challenge.data[0]["creator_id"] != user_id:
+            raise HTTPException(status_code=403, detail="Permission denied")
+        result = (
+            supabase.table("challenge_tasks")
+            .select("*")
+            .eq("challenge_id", str(challenge_id))
+            .order("created_at")
+            .order("id")
+            .execute()
+        )
+        return result.data or []
+    except HTTPException:
+        raise
+    except RequestError:
+        raise HTTPException(status_code=503, detail="Database service unavailable")
+    except APIError:
+        logger.exception("Unable to load challenge tasks")
+        raise HTTPException(status_code=500, detail="Failed to fetch challenge tasks")

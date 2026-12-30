@@ -1,6 +1,8 @@
 from datetime import date
 from typing import Literal
 
+from app.models.challenge_task import ChallengeTaskCreate
+
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -21,6 +23,8 @@ class ChallengeCreate(BaseModel):
     goal: str = Field(min_length=1)
     category: str = Field(min_length=1)
     duration_days: int = Field(gt=0)
+
+    tasks: list[ChallengeTaskCreate] = Field(default_factory=list)
 
     # Optional fields
     task_frequency: str | None = None
@@ -61,5 +65,8 @@ class ChallengeCreate(BaseModel):
                 "Maximum participants cannot be less "
                 "than minimum participants"
             )
+
+        for task in self.tasks:
+            task.validate_duration(self.duration_days)
 
         return self
