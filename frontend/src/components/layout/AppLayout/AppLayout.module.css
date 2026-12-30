@@ -95,3 +95,17 @@
     transition: none;
   }
 }
+
+/* Content-scoped dialogs follow the same reserved space as the workspace. */
+.modalRoot {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inset-inline-start: var(--sidebar-reserved-space);
+  z-index: var(--z-index-modal);
+  pointer-events: none;
+  transition: inset-inline-start 300ms cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .modalRoot { transition: none; }
+}

@@ -35,7 +35,7 @@ function PageHeader({mode, onAction, busy}: Omit<PageProps, 'children' | 'filter
 
 export default function PageCard({ mode, onAction, filters, children, busy }: PageProps) {
   return (
-    <section className={'ct-page ct-' + mode} aria-labelledby="ct-title">
+    <section className={'ct-page ct-' + mode} aria-labelledby="ct-title" data-modal-card>
       <PageHeader mode={mode} onAction={onAction} busy={busy} />
       {filters}
       {children}

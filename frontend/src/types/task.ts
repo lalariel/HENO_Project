@@ -51,3 +51,7 @@ export const initialManualTaskForm: ManualTaskFormData = {
   specificDay: '',
   specificWeek: '',
 }
+
+export interface ManualTaskItem extends ManualTaskData {
+  id: string
+}

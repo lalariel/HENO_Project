@@ -11,6 +11,9 @@ interface TaskFormProps {
   form: ManualTaskFormData
   onChange: (form: ManualTaskFormData) => void
   onSubmit: (task: ManualTaskData) => void
+  editing?: boolean
+  onCancelEdit?: () => void
+  showErrors?: boolean
 }
 
 const kindOptions = [
@@ -28,9 +31,9 @@ const startTimingOptions = [
   { value: 'specificWeek', label: 'משבוע מסוים' },
 ]
 
-export function TaskForm({ challengeDuration, form, onChange, onSubmit }: TaskFormProps) {
+export function TaskForm({ challengeDuration, form, onChange, onSubmit, editing = false, onCancelEdit, showErrors = false }: TaskFormProps) {
   const [submitted, setSubmitted] = useState(false)
-  const errors = submitted ? validateManualTask(form, { durationDays: challengeDuration }) : {}
+  const errors = submitted || showErrors ? validateManualTask(form, { durationDays: challengeDuration }) : {}
   const updateField = <K extends keyof ManualTaskFormData>(field: K, value: ManualTaskFormData[K]) => {
     const next = { ...form, [field]: value }
     // Keep inactive fields from becoming hidden, unsaved data.
@@ -59,7 +62,7 @@ export function TaskForm({ challengeDuration, form, onChange, onSubmit }: TaskFo
 
   return (
     <div className={styles.form} aria-label="טופס משימה">
-      <h4 className={styles.heading}>הוספת משימה ידנית</h4>
+      <h4 className={styles.heading}>{editing ? "עריכת משימה" : "הוספת משימה ידנית"}</h4>
       <div className={styles.firstRow}>
         <SegmentedControl id="task-kind" compact label="סוג משימה" options={kindOptions}
           value={form.kind} onChange={value => updateField('kind', value as ManualTaskFormData['kind'])} />
@@ -102,13 +105,14 @@ export function TaskForm({ challengeDuration, form, onChange, onSubmit }: TaskFo
             value={form.specificWeek} onChange={e => updateField('specificWeek', e.target.value)} required error={errors.specificWeek} fullWidth />
         )}
       </div>
-      {submitted && Object.keys(errors).length > 0 && (
+      {(submitted || showErrors) && Object.keys(errors).length > 0 && (
         <p className={styles.errorSummary} role="alert">יש לתקן את השדות המסומנים</p>
       )}
       <div className={styles.actions}>
+        {editing && <Button type="button" variant="ghost" size="sm" onClick={() => { setSubmitted(false); onCancelEdit?.() }}>ביטול עריכה</Button>}
         <Button type="button" variant="primary" size="sm" onClick={handleSubmit} startIcon={
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-        }>הוסף משימה לתוכנית</Button>
+        }>{editing ? "עדכון משימה בתוכנית" : "הוסף משימה לתוכנית"}</Button>
       </div>
     </div>
   )
