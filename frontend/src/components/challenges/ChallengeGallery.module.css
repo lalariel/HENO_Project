@@ -14,3 +14,53 @@
   align-items: stretch;
   width: 100%;
 }
+
+/* Gallery states - AB#122 */
+
+.loading,
+.empty,
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3, 12px);
+  min-height: 220px;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+
+.loading {
+  color: var(--color-text-secondary);
+}
+
+.empty {
+  background: var(--color-surface-raised, #f7f5ff);
+  border: 1px dashed #cfc5ef;
+  color: var(--color-text-secondary);
+}
+
+.empty strong {
+  color: var(--color-text-primary);
+  font-size: 18px;
+}
+
+.error {
+  background: var(--color-error-soft, #fff1f2);
+  color: var(--color-text-error, #991b1b);
+  border: 1px solid #fecdd3;
+}
+
+.error strong {
+  font-size: 18px;
+}
+
+.empty p,
+.error p {
+  margin: 0;
+  max-width: 420px;
+  line-height: 1.6;
+}

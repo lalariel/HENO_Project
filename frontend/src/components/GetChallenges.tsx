@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 import { getSession } from '../services/authService'
 import {
   Button,
-  Select, Tooltip,
+  Select,
+  Tooltip,
   Input,
   TargetLoader,
 } from './ui'
@@ -21,7 +22,10 @@ interface Challenge extends ChallengeCardData {
   created_at?: string
 }
 
-type Props = { discover: boolean; onCreate: () => void }
+type Props = {
+  discover: boolean
+  onCreate: () => void
+}
 
 function GetChallenges({ discover, onCreate }: Props) {
   const [query, setQuery] = useState('')
@@ -36,6 +40,7 @@ function GetChallenges({ discover, onCreate }: Props) {
 
   useEffect(() => {
     if (discover) return
+
     const controller = new AbortController()
     const { signal } = controller
     let timer: number | undefined
@@ -43,11 +48,15 @@ function GetChallenges({ discover, onCreate }: Props) {
     async function load() {
       try {
         const token = (await getSession())?.access_token
+
         if (signal.aborted) return
         if (!token) throw new Error('auth')
 
         const response = await fetch(API_URL + '/challenges', {
-          signal, headers: { Authorization: 'Bearer ' + token },
+          signal,
+          headers: {
+            Authorization: 'Bearer ' + token,
+          },
         })
 
         if (response.status === 401) throw new Error('auth')
@@ -60,13 +69,18 @@ function GetChallenges({ discover, onCreate }: Props) {
         if (!signal.aborted) {
           const finish = () => {
             if (signal.aborted) return
+
             setChallenges(data)
             setHasLoaded(true)
             setHit(false)
             setLoading(false)
           }
 
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (
+            window.matchMedia(
+              '(prefers-reduced-motion: reduce)'
+            ).matches
+          ) {
             finish()
           } else {
             setHit(true)
@@ -74,11 +88,14 @@ function GetChallenges({ discover, onCreate }: Props) {
           }
         }
       } catch (err) {
-        if (!signal.aborted) setError(err instanceof Error && err.message === 'auth'
-          ? 'יש להתחבר מחדש כדי לצפות באתגרים.'
-          : 'טעינת האתגרים נכשלה.')
-
-        if (!signal.aborted) setLoading(false)
+        if (!signal.aborted) {
+          setError(
+            err instanceof Error && err.message === 'auth'
+              ? 'יש להתחבר מחדש כדי לצפות באתגרים.'
+              : 'טעינת האתגרים נכשלה.'
+          )
+          setLoading(false)
+        }
       }
     }
 
@@ -101,15 +118,22 @@ function GetChallenges({ discover, onCreate }: Props) {
     return typeof value === 'string' ? value.trim() : ''
   }
 
-  const categories = [...new Set(challenges.map(c => field(c, 'category')).filter(Boolean))]
-    .sort((a,b) => a.localeCompare(b, 'he'))
+  const categories = [
+    ...new Set(
+      challenges.map(c => field(c, 'category')).filter(Boolean)
+    ),
+  ].sort((a, b) => a.localeCompare(b, 'he'))
 
-  const hasType = challenges.some(c => field(c, 'challenge_type'))
+  const hasType = challenges.some(
+    c => field(c, 'challenge_type')
+  )
 
-  const filtered = challenges.filter(c =>
-    c.name.toLowerCase().includes(query.trim().toLowerCase()) &&
-    (!category || field(c, 'category') === category) &&
-    (!kind || field(c, 'challenge_type') === kind))
+  const filtered = challenges.filter(
+    c =>
+      c.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+      (!category || field(c, 'category') === category) &&
+      (!kind || field(c, 'challenge_type') === kind)
+  )
 
   const disabled = discover || !hasLoaded
 
@@ -151,7 +175,10 @@ function GetChallenges({ discover, onCreate }: Props) {
             fullWidth
             options={[
               { value: '', label: 'כל הקטגוריות' },
-              ...categories.map(value => ({ value, label: value })),
+              ...categories.map(value => ({
+                value,
+                label: value,
+              })),
             ]}
           />
 
@@ -198,63 +225,71 @@ function GetChallenges({ discover, onCreate }: Props) {
         role="region"
         aria-label="תוצאות"
       >
-
-        {discover && !hasLoaded && (
-          <p className="ct-soon">
-            האתגרים יוצגו בגלריה לאחר השלמת החיבור לשרת.
-          </p>
-        )}
-
-        {hasLoaded && challenges.length > 0 && !filtered.length && (
-          <p className={styles.empty}>
-            לא נמצאו אתגרים שתואמים לסינון.
-          </p>
-        )}
-
-        {loading ? (
-          <div className={styles.loading} role="status">
-            <TargetLoader
-              state={hit ? 'success' : 'loading'}
-              aria-hidden="true"
-            />
-            <span>
-              {hit ? 'האתגרים נטענו' : 'טוען אתגרים…'}
-            </span>
-          </div>
-        ) : null}
-
-        {error ? (
-          <div className={styles.error} role="alert">
-            {error}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={fetchChallenges}
-            >
-              ניסיון נוסף
-            </Button>
-          </div>
-        ) : null}
-
-        {hasLoaded && challenges.length === 0 ? (
-          <p className={styles.empty} role="status">
-            עדיין אין אתגרים להצגה
-          </p>
-        ) : null}
-
         {discover ? (
-          <ChallengeGallery challenges={filtered} />
-        ) : filtered.length > 0 ? (
-          <div className={styles.grid}>
-            {filtered.map(challenge => (
-              <ChallengeCard
-                key={challenge.id}
-                challenge={challenge}
-              />
-            ))}
-          </div>
-        ) : null}
+          <ChallengeGallery
+            challenges={filtered}
+            totalCount={challenges.length}
+            loading={loading}
+            hasLoaded={hasLoaded}
+            error={error}
+            hit={hit}
+            onRetry={fetchChallenges}
+          />
+        ) : (
+          <>
+            {hasLoaded &&
+              challenges.length > 0 &&
+              !filtered.length && (
+                <p className={styles.empty}>
+                  לא נמצאו אתגרים שתואמים לסינון.
+                </p>
+              )}
 
+            {loading && (
+              <div className={styles.loading} role="status">
+                <TargetLoader
+                  state={hit ? 'success' : 'loading'}
+                  aria-hidden="true"
+                />
+                <span>
+                  {hit
+                    ? 'האתגרים נטענו'
+                    : 'טוען אתגרים…'}
+                </span>
+              </div>
+            )}
+
+            {error && (
+              <div className={styles.error} role="alert">
+                {error}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={fetchChallenges}
+                >
+                  ניסיון נוסף
+                </Button>
+              </div>
+            )}
+
+            {hasLoaded && challenges.length === 0 && (
+              <p className={styles.empty} role="status">
+                עדיין אין אתגרים להצגה
+              </p>
+            )}
+
+            {filtered.length > 0 && (
+              <div className={styles.grid}>
+                {filtered.map(challenge => (
+                  <ChallengeCard
+                    key={challenge.id}
+                    challenge={challenge}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </PageCard>
   )
