@@ -43,3 +43,64 @@
   gap: var(--space-3);
   padding: 0 var(--space-6) var(--space-6);
 }
+
+.closeButton {
+  inline-size: 36px;
+  min-block-size: 36px;
+  padding: 0;
+  flex: none;
+}
+.compact {
+  inline-size: min(100%, 380px);
+  border-radius: var(--radius-6);
+}
+.compact .header {
+  padding: var(--space-3) var(--space-4) 0;
+  gap: var(--space-2);
+}
+.compact .header h2 {
+  font-size: var(--font-size-section-heading);
+}
+.compact .body {
+  padding: var(--space-4);
+}
+.compact .footer {
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4);
+}
+.compact .footer button {
+  box-sizing: border-box;
+  block-size: 34px;
+  min-block-size: 34px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: var(--font-size-helper);
+}
+.compact .footer button > span {
+  line-height: 1;
+}
+.contentBackdrop {
+  position: absolute;
+  z-index: auto;
+  pointer-events: auto;
+  background: rgba(50, 48, 62, 0.32);
+  backdrop-filter: blur(3px);
+}
+
+/* Positioned from the rendered card's outer border box. The fixed layer
+   remains independent of the card's internal scrolling. */
+.cardBackdrop {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.cardBackdrop .dialog {
+  max-block-size: 100%;
+}

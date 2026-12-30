@@ -174,9 +174,10 @@ export default function AppLayout({
         />
       )}
 
-      <div className={styles.content}>
+      <div className={styles.content} data-app-modal-background>
         {children}
       </div>
+      <div className={styles.modalRoot} data-app-modal-root />
 
     </div>
   );

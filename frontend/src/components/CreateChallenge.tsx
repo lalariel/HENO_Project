@@ -14,7 +14,8 @@ import {
 import PageCard from "./PageCard";
 import { Button, Input, Select } from "./ui";
 import { TaskPlanSection } from "./tasks/TaskPlanSection";
-import type { ManualTaskData } from "../types/task";
+import { initialManualTaskForm, type ManualTaskItem, type ManualTaskFormData } from "../types/task";
+import { manualTaskToForm, validateManualTask } from "../utils/manualTaskValidation";
 import "./CreateChallenge.css";
 
 const frequencyOptions = [
@@ -36,7 +37,11 @@ function CreateChallenge() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [taskStatus, setTaskStatus] = useState("");
+  const [tasks, setTasks] = useState<ManualTaskItem[]>([]);
+  const [taskDraft, setTaskDraft] = useState<ManualTaskFormData>(initialManualTaskForm);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [taskValidationRequested, setTaskValidationRequested] = useState(false);
+  const [taskIssue, setTaskIssue] = useState("");
 
   const updateField = <K extends keyof ChallengeFormData>(
     field: K,
@@ -56,8 +61,15 @@ function CreateChallenge() {
     }
   };
 
-  const handleTaskSubmit = (_task: ManualTaskData) => {
-    setTaskStatus("משימה תקינה נשלחה למערכת זמנית");
+  const updateTasks = (next: ManualTaskItem[]) => {
+    setTasks(next);
+    setTaskIssue("");
+    setErrorMessage("");
+  };
+  const updateTaskDraft = (next: ManualTaskFormData) => {
+    setTaskDraft(next);
+    setTaskIssue("");
+    setErrorMessage("");
   };
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -73,6 +85,16 @@ function CreateChallenge() {
 
     const validationErrors = validateChallenge(form);
     setErrors(validationErrors);
+
+    setTaskValidationRequested(true);
+    setTaskIssue("");
+    const taskContext = { durationDays: Number(form.duration_days) || undefined };
+    const pendingTask = Boolean(editingTaskId) || JSON.stringify(taskDraft) !== JSON.stringify(initialManualTaskForm);
+    const invalidTasks = tasks.some(task => Object.keys(validateManualTask(manualTaskToForm(task), taskContext)).length > 0);
+    const planIssue = pendingTask
+      ? "יש להשלים ולהוסיף את המשימה הנוכחית לתוכנית לפני שמירת הטיוטה."
+      : invalidTasks ? "יש לתקן את המשימות המסומנות בתוכנית." : "";
+    if (planIssue) setTaskIssue(planIssue);
 
     if (Object.keys(validationErrors).length > 0) {
       const element = e.currentTarget;
@@ -95,6 +117,19 @@ function CreateChallenge() {
       return;
     }
 
+    if (planIssue) {
+      setErrorMessage(planIssue);
+      requestAnimationFrame(() => document.getElementById("task-plan-panel")?.scrollIntoView({ block: "center" }));
+      return;
+    }
+    // AB#104: the current challenge API cannot persist a task plan.
+    // Never report a successful draft save if its tasks would be discarded.
+    if (tasks.length > 0) {
+      const message = "תוכנית המשימות זמינה לעריכה, אך שמירתה לשרת תתאפשר לאחר השלמת החיבור לשרת.";
+      setTaskIssue(message);
+      setErrorMessage(message);
+      return;
+    }
     setLoading(true);
 
     try {
@@ -104,6 +139,8 @@ function CreateChallenge() {
       setForm(initialChallengeForm);
       setErrors({});
       setSubmitted(false);
+      setTaskValidationRequested(false);
+      setTaskDraft({ ...initialManualTaskForm });
     } catch (error) {
       if (error instanceof ChallengeApiError) {
         setErrorMessage(error.message);
@@ -278,7 +315,14 @@ function CreateChallenge() {
                 challengeDuration={
                   form.duration_days ? Number(form.duration_days) : undefined
                 }
-                onTaskSubmit={handleTaskSubmit}
+                tasks={tasks}
+                onTasksChange={updateTasks}
+                form={taskDraft}
+                onFormChange={updateTaskDraft}
+                editingId={editingTaskId}
+                onEditingChange={setEditingTaskId}
+                validationRequested={taskValidationRequested}
+                issue={taskIssue}
               />
 
               <div className="challenge-section-title">
@@ -358,11 +402,6 @@ function CreateChallenge() {
                     fullWidth
                   />
                 </>
-              ) : null}
-              {taskStatus ? (
-                <p className="challenge-task-status" role="status">
-                  {taskStatus}
-                </p>
               ) : null}
             </div>
           </fieldset>
