@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -29,7 +29,7 @@ def create_challenge_task(
 
         challenge_response = (
             supabase.table("challenges")
-            .select("id, creator_id, status")
+            .select("id, creator_id, status, duration_days")
             .eq("id", str(challenge_id))
             .limit(1)
             .execute()
@@ -53,6 +53,26 @@ def create_challenge_task(
             raise HTTPException(
                 status_code=409,
                 detail="Tasks can only be added to draft challenges",
+            )
+
+        duration = challenge["duration_days"]
+
+        if (
+            task.day_number is not None
+            and task.day_number > duration
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Task day exceeds challenge duration",
+            )
+
+        if (
+            task.week_number is not None
+            and task.week_number > (duration + 6) // 7
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Task week exceeds challenge duration",
             )
 
         task_data = task.model_dump(mode="json")
@@ -108,3 +128,4 @@ def create_challenge_task(
             status_code=500,
             detail="Failed to create task",
         )
+
