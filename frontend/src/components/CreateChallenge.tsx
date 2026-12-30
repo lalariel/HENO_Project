@@ -13,6 +13,8 @@ import {
 } from "../services/challengeService";
 import PageCard from "./PageCard";
 import { Button, Input, Select } from "./ui";
+import { TaskPlanSection } from "./tasks/TaskPlanSection";
+import type { ManualTaskData } from "../types/task";
 import "./CreateChallenge.css";
 
 const frequencyOptions = [
@@ -34,6 +36,7 @@ function CreateChallenge() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [taskStatus, setTaskStatus] = useState("");
 
   const updateField = <K extends keyof ChallengeFormData>(
     field: K,
@@ -51,6 +54,10 @@ function CreateChallenge() {
     if (submitted) {
       setErrors(validateChallenge(updatedForm));
     }
+  };
+
+  const handleTaskSubmit = (_task: ManualTaskData) => {
+    setTaskStatus("משימה תקינה נשלחה למערכת זמנית");
   };
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -267,6 +274,13 @@ function CreateChallenge() {
                 fullWidth
               />
 
+              <TaskPlanSection
+                challengeDuration={
+                  form.duration_days ? Number(form.duration_days) : undefined
+                }
+                onTaskSubmit={handleTaskSubmit}
+              />
+
               <div className="challenge-section-title">
                 <h3>
                   <svg
@@ -344,6 +358,11 @@ function CreateChallenge() {
                     fullWidth
                   />
                 </>
+              ) : null}
+              {taskStatus ? (
+                <p className="challenge-task-status" role="status">
+                  {taskStatus}
+                </p>
               ) : null}
             </div>
           </fieldset>
