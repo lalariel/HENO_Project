@@ -16,6 +16,7 @@ export function usePublishChallenge({
   const [publishedChallenge, setPublishedChallenge] =
     useState<Challenge | null>(null)
   const [error, setError] = useState<PublishChallengeError | null>(null)
+  const [errorChallengeId, setErrorChallengeId] = useState<string | null>(null)
   const inFlight = useRef(false)
 
   async function publish(
@@ -29,6 +30,7 @@ export function usePublishChallenge({
     inFlight.current = true
     setIsPublishing(true)
     setError(null)
+    setErrorChallengeId(null)
 
     try {
       let response
@@ -45,11 +47,13 @@ export function usePublishChallenge({
                 0
               )
         setError(publishError)
+        setErrorChallengeId(challengeId)
         return null
       }
 
       setPublishedChallenge(response.challenge)
       setError(null)
+      setErrorChallengeId(null)
       onChallengePublished?.(response.challenge)
       return response.challenge
     } finally {
@@ -61,14 +65,22 @@ export function usePublishChallenge({
   function reset(): void {
     setPublishedChallenge(null)
     setError(null)
+    setErrorChallengeId(null)
+  }
+
+  function clearError(): void {
+    setError(null)
+    setErrorChallengeId(null)
   }
 
   return {
     isPublishing,
     publishedChallenge,
     error,
+    errorChallengeId,
     validationErrors: error?.validationErrors ?? [],
     publish,
+    clearError,
     reset,
   }
 }
