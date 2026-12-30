@@ -33,14 +33,12 @@ function GetChallenges({ discover, onCreate }: Props) {
   const [kind, setKind] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [challenges, setChallenges] = useState<Challenge[]>([])
-  const [loading, setLoading] = useState(!discover)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [hasLoaded, setHasLoaded] = useState(false)
   const [hit, setHit] = useState(false)
 
   useEffect(() => {
-    if (discover) return
-
     const controller = new AbortController()
     const { signal } = controller
     let timer: number | undefined
@@ -52,7 +50,13 @@ function GetChallenges({ discover, onCreate }: Props) {
         if (signal.aborted) return
         if (!token) throw new Error('auth')
 
-        const response = await fetch(API_URL + '/challenges', {
+        // AB#120 - Choose endpoint according to screen.
+        const endpoint = discover
+          ? '/challenges/published'
+          : '/challenges'
+
+        const response = await fetch(API_URL + endpoint, {
+          method: 'GET',
           signal,
           headers: {
             Authorization: 'Bearer ' + token,
@@ -65,6 +69,19 @@ function GetChallenges({ discover, onCreate }: Props) {
         const data = await response.json()
 
         if (!Array.isArray(data)) throw new Error('format')
+
+        if (
+          discover &&
+          !data.every(
+            item =>
+              item !== null &&
+              typeof item === 'object' &&
+              typeof item.id === 'string' &&
+              typeof item.name === 'string'
+          )
+        ) {
+          throw new Error('format')
+        }
 
         if (!signal.aborted) {
           const finish = () => {
@@ -94,6 +111,8 @@ function GetChallenges({ discover, onCreate }: Props) {
               ? 'יש להתחבר מחדש כדי לצפות באתגרים.'
               : 'טעינת האתגרים נכשלה.'
           )
+
+          setHit(false)
           setLoading(false)
         }
       }
@@ -110,6 +129,7 @@ function GetChallenges({ discover, onCreate }: Props) {
   function fetchChallenges() {
     setLoading(true)
     setError('')
+    setHit(false)
     setAttempt(value => value + 1)
   }
 
@@ -135,7 +155,9 @@ function GetChallenges({ discover, onCreate }: Props) {
       (!kind || field(c, 'challenge_type') === kind)
   )
 
-  const disabled = discover || !hasLoaded
+  const disabled = discover
+    ? loading || !hasLoaded || Boolean(error)
+    : !hasLoaded
 
   return (
     <PageCard
@@ -211,7 +233,7 @@ function GetChallenges({ discover, onCreate }: Props) {
             </Tooltip>
           </div>
 
-          {hasLoaded && (
+          {hasLoaded && (!discover || !disabled) && (
             <small role="status">
               {filtered.length} מתוך {challenges.length}
             </small>
