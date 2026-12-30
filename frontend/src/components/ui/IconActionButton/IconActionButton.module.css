@@ -1,0 +1,18 @@
+.button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 1px solid var(--primitive-indigo-200);
+  border-radius: 10px;
+  background: var(--primitive-indigo-50);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.button:hover:not(:disabled) { background: var(--color-primary-soft); }
+.button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.button:disabled { opacity: .58; cursor: not-allowed; }
+.danger { color: var(--color-error); }

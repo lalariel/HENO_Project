@@ -13,7 +13,7 @@ interface ChallengeContext {
 
 const parsePositiveInteger = (value: string) => {
   const parsed = Number(value)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null
 }
 
 export function validateManualTask(
@@ -48,11 +48,14 @@ export function validateManualTask(
   if (form.frequency === 'challenge') {
     const times = parsePositiveInteger(form.timesDuringChallenge)
     const duration = challenge.durationDays
+    const start = form.startTiming === 'specificDay' ? parsePositiveInteger(form.specificDay) :
+      form.startTiming === 'specificWeek' ? ((parsePositiveInteger(form.specificWeek) ?? 1) - 1) * 7 + 1 : 1
+    const available = duration && start ? Math.max(0, duration - start + 1) : undefined
     if (!times) {
       errors.timesDuringChallenge = 'מספר הביצועים חייב להיות מספר חיובי'
-    } else if (duration && times > duration) {
+    } else if (available !== undefined && times > available) {
       errors.timesDuringChallenge =
-        'מספר הביצועים לא יכול להיות גדול ממשך האתגר בימים'
+        'מספר הביצועים לא יכול להיות גדול ממספר הימים שנותרו למשימה'
     }
   }
 
@@ -107,4 +110,15 @@ export function buildManualTask(form: ManualTaskFormData): ManualTaskData {
   }
 
   return task
+}
+
+export function manualTaskToForm(task: ManualTaskData): ManualTaskFormData {
+  return {
+    kind: task.kind, title: task.title, description: task.description,
+    unit: task.unit ?? '', target: task.target?.toString() ?? '',
+    frequency: task.frequency, timesPerWeek: task.timesPerWeek?.toString() ?? '',
+    timesDuringChallenge: task.timesDuringChallenge?.toString() ?? '',
+    startTiming: task.startTiming, specificDay: task.specificDay?.toString() ?? '',
+    specificWeek: task.specificWeek?.toString() ?? '',
+  }
 }
