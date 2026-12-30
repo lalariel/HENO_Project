@@ -17,6 +17,7 @@
 .form label {
   display: flex;
   align-items: center;
+  gap: var(--space-1);
   min-block-size: var(--compact-label-height);
   line-height: var(--compact-label-height);
 }
@@ -24,11 +25,6 @@
   box-sizing: border-box;
   line-height: 20px;
   padding-block: 10px;
-}
-.form input:not([type='checkbox']):focus-visible {
-  outline-width: 2px;
-  outline-offset: -2px;
-  box-shadow: none;
 }
 .heading {
   margin: 0;
@@ -51,11 +47,6 @@
   justify-content: flex-end;
   align-items: center;
   gap: var(--space-2);
-}
-.errorSummary {
-  margin: 0;
-  color: var(--color-text-error);
-  font-size: var(--font-size-helper);
 }
 @container (max-width: 600px) {
   .firstRow, .equalRow, .scheduleRow { grid-template-columns: minmax(0, 1fr); }
