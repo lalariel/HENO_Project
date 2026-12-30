@@ -29,6 +29,7 @@ class TestCreateChallenge(unittest.TestCase):
             "goal": "Improve fitness",
             "category": "Health",
             "duration_days": 30,
+            "start_date": "2027-01-01",
             "challenge_type": "private",
             "min_participants": 1,
             "max_participants": 5,
@@ -70,6 +71,7 @@ class TestCreateChallenge(unittest.TestCase):
 
         self.assertEqual(inserted["creator_id"], USER_ID)
         self.assertEqual(inserted["status"], "draft")
+        self.assertEqual(inserted["end_date"], "2027-01-30")
 
     def test_missing_name(self):
         del self.payload["name"]
@@ -90,6 +92,16 @@ class TestCreateChallenge(unittest.TestCase):
         response = client.post(
             "/challenges", json=self.payload
         )
+        self.assertEqual(response.status_code, 422)
+
+    def test_missing_start_date(self):
+        del self.payload["start_date"]
+        response = client.post("/challenges", json=self.payload)
+        self.assertEqual(response.status_code, 422)
+
+    def test_end_date_must_match_duration(self):
+        self.payload["end_date"] = "2027-01-31"
+        response = client.post("/challenges", json=self.payload)
         self.assertEqual(response.status_code, 422)
 
     def test_invalid_dates(self):

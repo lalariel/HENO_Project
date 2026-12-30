@@ -4,6 +4,7 @@ export type ManualTaskFrequency =
   | 'daily'
   | 'weekly'
   | 'challenge'
+  | 'once'
 
 export type ManualTaskStartTiming =
   | 'challengeStart'

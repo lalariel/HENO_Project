@@ -6,6 +6,7 @@ import type {
 } from '../types/challenge'
 
 import type { ManualTaskData } from '../types/task'
+import { challengeEndDate } from '../utils/challengeDates'
 import { toTaskPayload } from '../utils/taskApiMapping'
 import { getSession } from './authService'
 
@@ -36,7 +37,7 @@ export function buildChallengePayload(
 
     task_frequency: form.task_frequency || null,
     start_date: form.start_date || null,
-    end_date: form.end_date || null,
+    end_date: challengeEndDate(form.start_date, form.duration_days) || null,
 
     tags: form.tags
       .split(',')

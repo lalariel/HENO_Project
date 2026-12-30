@@ -24,6 +24,7 @@ const frequencyOptions = [
   { value: 'daily', label: 'בכל יום' },
   { value: 'weekly', label: 'פעמים בשבוע' },
   { value: 'challenge', label: 'פעמים באתגר' },
+  { value: 'once', label: 'ביום קבוע' },
 ]
 const startTimingOptions = [
   { value: 'challengeStart', label: 'מתחילת האתגר' },
@@ -45,6 +46,11 @@ export function TaskForm({ challengeDuration, form, onChange, onSubmit, editing 
     if (field === 'frequency') {
       if (value !== 'weekly') next.timesPerWeek = ''
       if (value !== 'challenge') next.timesDuringChallenge = ''
+      if (value === 'once') {
+        next.startTiming = 'specificDay'
+        next.specificWeek = ''
+        next.specificDay = form.startTiming === 'specificDay' ? form.specificDay : '1'
+      }
     }
     if (field === 'startTiming') {
       if (value !== 'specificDay') next.specificDay = ''
@@ -100,7 +106,12 @@ export function TaskForm({ challengeDuration, form, onChange, onSubmit, editing 
             value={form.timesDuringChallenge} onChange={e => updateField('timesDuringChallenge', e.target.value)}
             required error={errors.timesDuringChallenge} fullWidth />
         )}
+        {form.frequency === 'once' && (
+          <Input id="task-specific-day" label="יום ביצוע באתגר" type="number" min="1" max={challengeDuration || undefined} step="1"
+            value={form.specificDay} onChange={e => updateField('specificDay', e.target.value)} required error={errors.specificDay} fullWidth />
+        )}
       </div>
+      {form.frequency !== 'once' && (
       <div className={styles.scheduleRow}>
         <SegmentedControl id="task-start-timing" compact label="מועד התחלת המשימה" options={startTimingOptions}
           value={form.startTiming} onChange={value => updateField('startTiming', value as ManualTaskFormData['startTiming'])} />
@@ -113,6 +124,7 @@ export function TaskForm({ challengeDuration, form, onChange, onSubmit, editing 
             value={form.specificWeek} onChange={e => updateField('specificWeek', e.target.value)} required error={errors.specificWeek} fullWidth />
         )}
       </div>
+      )}
       {(submitted || showErrors) && Object.keys(errors).length > 0 && (
         <ValidationMessage>יש לתקן את השדות המסומנים</ValidationMessage>
       )}

@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
+import { challengeCategoryOptions } from "../types/challengeCategories";
+import { challengeEndDate } from "../utils/challengeDates";
 import { initialChallengeForm } from "../types/challenge";
 import type { ChallengeFormData, SavedChallenge } from "../types/challenge";
 import {
@@ -159,7 +161,7 @@ function CreateChallenge() {
         <div className="ct-scroll challenge-saved-preview" role="region" aria-label="תוכנית המשימות שנשמרה">
           <p className="challenge-success" role="status">{successMessage}</p>
           <h2>{savedChallenge.name}</h2>
-          <TaskPlanPreview tasks={savedChallenge.tasks.map(fromSavedTask)} duration={savedChallenge.duration_days} />
+          <TaskPlanPreview tasks={savedChallenge.tasks.map(fromSavedTask)} duration={savedChallenge.duration_days} startDate={savedChallenge.start_date ?? undefined} />
           <PublishChallengeSection key={savedChallenge.id}
             challengeId={savedChallenge.id} challengeStatus={savedChallenge.status}
             taskCount={savedChallenge.tasks.length}
@@ -213,9 +215,11 @@ function CreateChallenge() {
                 fullWidth
               />
 
-              <Input
+              <Select
                 id="challenge-category"
                 label="קטגוריה"
+                options={challengeCategoryOptions}
+                placeholder="בחרי קטגוריה"
                 value={form.category}
                 onChange={(event) =>
                   updateField("category", event.target.value)
@@ -301,6 +305,8 @@ function CreateChallenge() {
                 id="challenge-start-date"
                 label="תאריך התחלה"
                 type="date"
+                required
+                error={errors.start_date}
                 value={form.start_date}
                 onChange={(event) =>
                   updateField("start_date", event.target.value)
@@ -312,12 +318,8 @@ function CreateChallenge() {
                 id="challenge-end-date"
                 label="תאריך סיום"
                 type="date"
-                value={form.end_date}
-                min={form.start_date || undefined}
-                onChange={(event) =>
-                  updateField("end_date", event.target.value)
-                }
-                error={errors.end_date}
+                value={challengeEndDate(form.start_date, form.duration_days)}
+                readOnly
                 fullWidth
               />
 
@@ -461,7 +463,7 @@ function CreateChallenge() {
       </form>
       <Modal scope="content" title="תצוגה מקדימה של תוכנית המשימות" open={previewOpen} onClose={closePreview}
         footer={<Button type="button" variant="primary" onClick={closePreview}>חזרה לעריכה</Button>}>
-        <TaskPlanPreview tasks={tasks} duration={Number(form.duration_days)} />
+        <TaskPlanPreview tasks={tasks} duration={Number(form.duration_days)} startDate={form.start_date} />
       </Modal>
     </PageCard>
   );

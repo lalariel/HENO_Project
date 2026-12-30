@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 
 from app.models.challenge_task import ChallengeTaskCreate
@@ -28,7 +28,7 @@ class ChallengeCreate(BaseModel):
 
     # Optional fields
     task_frequency: str | None = None
-    start_date: date | None = None
+    start_date: date
     end_date: date | None = None
     tags: list[str] = Field(default_factory=list)
 
@@ -47,14 +47,13 @@ class ChallengeCreate(BaseModel):
     @model_validator(mode="after")
     def validate_challenge(self):
 
-        if (
-            self.start_date is not None
-            and self.end_date is not None
-            and self.end_date < self.start_date
-        ):
-            raise ValueError(
-                "End date cannot precede start date"
-            )
+        try:
+            calculated_end = self.start_date + timedelta(days=self.duration_days - 1)
+        except OverflowError as error:
+            raise ValueError("Challenge dates exceed the supported range") from error
+        if self.end_date is not None and self.end_date != calculated_end:
+            raise ValueError("End date must match the start date and duration")
+        self.end_date = calculated_end
 
         if (
             self.min_participants is not None

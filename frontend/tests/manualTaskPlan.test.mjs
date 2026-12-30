@@ -40,3 +40,18 @@ test('invalid title, unit, negative target, weekly count and day', () => {
   const errors = validateManualTask({ ...form, title: ' ', kind: 'quantitative', target: '-1', frequency: 'weekly', timesPerWeek: '8', startTiming: 'specificDay', specificDay: '15' }, { durationDays: 14 })
   for (const field of ['title', 'unit', 'target', 'timesPerWeek', 'specificDay']) assert.ok(errors[field], field)
 })
+
+test('fixed-day one-time task is distinct from a flexible challenge count', () => {
+  const input = { ...form, frequency: 'once', startTiming: 'specificDay', specificDay: '1' }
+  assert.deepEqual(validateManualTask(input, { durationDays: 14 }), {})
+  const task = buildManualTask(input)
+  const payload = toTaskPayload(task)
+  assert.equal(payload.frequency, 'once')
+  assert.equal(payload.day_number, 1)
+  assert.equal(payload.frequency_count, null)
+  const restored = fromSavedTask({ ...payload, id: 'server-id', challenge_id: 'challenge-id' })
+  assert.equal(restored.frequency, 'once')
+  assert.equal(restored.startTiming, 'specificDay')
+  assert.equal(countTaskOccurrences(restored, 14), 1)
+  assert.ok(validateManualTask({ ...input, specificDay: '15' }, { durationDays: 14 }).specificDay)
+})

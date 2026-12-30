@@ -21,11 +21,13 @@ interface TaskPlanSectionProps {
 }
 
 function frequencyLabel(task: ManualTaskData) {
+  if (task.frequency === 'once') return 'ביצוע חד-פעמי'
   if (task.frequency === 'daily') return 'בכל יום'
   if (task.frequency === 'weekly') return `${task.timesPerWeek} פעמים בשבוע`
-  return `${task.timesDuringChallenge} פעמים באתגר`
+  return task.timesDuringChallenge === 1 ? 'פעם אחת במהלך האתגר' : `${task.timesDuringChallenge} פעמים באתגר`
 }
 function startLabel(task: ManualTaskData) {
+  if (task.frequency === 'once' && task.specificDay !== undefined) return `ביום ${task.specificDay}`
   if (task.startTiming === 'specificDay') return `מיום ${task.specificDay}`
   if (task.startTiming === 'specificWeek') return `משבוע ${task.specificWeek}`
   return 'מתחילת האתגר'

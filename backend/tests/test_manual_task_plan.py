@@ -21,7 +21,7 @@ class TestManualTaskPlan(unittest.TestCase):
         app.dependency_overrides[get_current_user_id] = lambda: USER
         self.payload = {
             "name": "Reading", "description": "Read", "goal": "Practice",
-            "category": "Learning", "duration_days": 14,
+            "category": "Learning", "duration_days": 14, "start_date": "2027-01-01",
             "tasks": [
                 {"title": "Read", "task_kind": "quantitative", "measurement_unit": "pages",
                  "target_value": 10, "week_number": 2, "frequency": "weekly", "frequency_count": 3},

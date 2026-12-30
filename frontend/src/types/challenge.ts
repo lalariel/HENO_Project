@@ -59,5 +59,6 @@ export interface SavedChallenge {
   name: string
   status: string
   duration_days: number
+  start_date?: string | null
   tasks: SavedTask[]
 }

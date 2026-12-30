@@ -59,7 +59,7 @@ export function validateManualTask(
     }
   }
 
-  if (form.startTiming === 'specificDay') {
+  if (form.frequency === 'once' || form.startTiming === 'specificDay') {
     const day = parsePositiveInteger(form.specificDay)
     if (!day || (challenge.durationDays && day > challenge.durationDays)) {
       errors.specificDay = 'יש להזין יום תקין בתוך תקופת האתגר'
@@ -86,7 +86,7 @@ export function buildManualTask(form: ManualTaskFormData): ManualTaskData {
     title: form.title.trim(),
     description: form.description.trim(),
     frequency: form.frequency,
-    startTiming: form.startTiming,
+    startTiming: form.frequency === 'once' ? 'specificDay' : form.startTiming,
   }
 
   if (form.kind === 'quantitative') {
@@ -102,10 +102,10 @@ export function buildManualTask(form: ManualTaskFormData): ManualTaskData {
   if (form.frequency === 'challenge') {
     task.timesDuringChallenge = Number(form.timesDuringChallenge)
   }
-  if (form.startTiming === 'specificDay') {
+  if (form.frequency === 'once' || form.startTiming === 'specificDay') {
     task.specificDay = Number(form.specificDay)
   }
-  if (form.startTiming === 'specificWeek') {
+  if (form.frequency !== 'once' && form.startTiming === 'specificWeek') {
     task.specificWeek = Number(form.specificWeek)
   }
 

@@ -22,10 +22,10 @@ export function fromSavedTask(task: import('../types/task').SavedTask): import('
     description: task.description ?? '',
     unit: task.measurement_unit ?? undefined,
     target: task.target_value ?? undefined,
-    frequency: task.frequency === 'once' ? 'challenge' : task.frequency,
+    frequency: task.frequency,
     timesPerWeek: task.frequency === 'weekly' ? task.frequency_count ?? 1 : undefined,
-    timesDuringChallenge: task.frequency === 'once' ? 1 : task.frequency === 'challenge' ? task.frequency_count ?? undefined : undefined,
-    startTiming: task.week_number !== null ? 'specificWeek' : task.day_number === 1 ? 'challengeStart' : 'specificDay',
+    timesDuringChallenge: task.frequency === 'challenge' ? task.frequency_count ?? undefined : undefined,
+    startTiming: task.week_number !== null ? 'specificWeek' : task.frequency === 'once' ? 'specificDay' : task.day_number === 1 ? 'challengeStart' : 'specificDay',
     specificDay: task.day_number ?? undefined,
     specificWeek: task.week_number ?? undefined,
   }

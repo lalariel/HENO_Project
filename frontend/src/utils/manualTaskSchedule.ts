@@ -18,7 +18,9 @@ export function getTaskStartDay(task: ManualTaskData): number {
 export function* iterateTaskWindows(task: ManualTaskData, duration: number): Generator<TaskOccurrenceWindow> {
   const start = getTaskStartDay(task)
   if (!Number.isSafeInteger(duration) || duration < 1 || start < 1 || start > duration) return
-  if (task.frequency === 'daily') {
+  if (task.frequency === 'once') {
+    yield { startDay: start, endDay: start, count: 1 }
+  } else if (task.frequency === 'daily') {
     for (let day = start; day <= duration; day++) yield { startDay: day, endDay: day, count: 1 }
   } else if (task.frequency === 'weekly') {
     for (let day = start; day <= duration;) {
@@ -34,6 +36,7 @@ export function* iterateTaskWindows(task: ManualTaskData, duration: number): Gen
 export function countTaskOccurrences(task: ManualTaskData, duration: number): number | null {
   const start = getTaskStartDay(task)
   if (!Number.isSafeInteger(duration) || duration < 1 || start < 1 || start > duration) return null
+  if (task.frequency === 'once') return 1
   if (task.frequency === 'daily') return duration - start + 1
   if (task.frequency === 'challenge') return task.timesDuringChallenge ?? 0
   const rate = task.timesPerWeek ?? 0

@@ -1,5 +1,7 @@
 
 import type { ChallengeFormData } from '../types/challenge'
+import { challengeCategories } from '../types/challengeCategories'
+import { challengeEndDate, dateOnChallengeDay } from './challengeDates'
 
 export type ChallengeErrors = Partial<
   Record<keyof ChallengeFormData, string>
@@ -27,7 +29,7 @@ export function validateChallenge(
     errors.goal = 'יש להזין מטרה לאתגר'
   }
 
-  if (!form.category.trim()) {
+  if (!challengeCategories.some(category => category === form.category)) {
     errors.category = 'יש לבחור קטגוריה'
   }
 
@@ -36,13 +38,10 @@ export function validateChallenge(
       'משך האתגר חייב להיות מספר שלם וחיובי'
   }
 
-  if (
-    form.start_date &&
-    form.end_date &&
-    form.end_date < form.start_date
-  ) {
-    errors.end_date =
-      'תאריך הסיום אינו יכול להיות לפני תאריך ההתחלה'
+  if (!dateOnChallengeDay(form.start_date, 1)) {
+    errors.start_date = 'יש לבחור תאריך התחלה תקין'
+  } else if (!errors.duration_days && !challengeEndDate(form.start_date, form.duration_days)) {
+    errors.duration_days = 'משך האתגר חורג מטווח התאריכים הנתמך'
   }
 
   if (form.challenge_type !== 'private') {
