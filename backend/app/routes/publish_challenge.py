@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -7,6 +7,7 @@ from postgrest.exceptions import APIError
 
 from app.models.challenge_publish import PublishChallengeRequest
 from app.services.auth import get_current_user_id
+from app.services.challenge_permissions import ensure_can_publish
 from app.services.supabase_client import get_supabase
 from app.services.task_plan_validation import validate_task_plan
 
@@ -47,11 +48,7 @@ def publish_challenge(
 
         challenge = challenge_response.data[0]
 
-        if challenge.get("creator_id") != user_id:
-            raise HTTPException(
-                status_code=403,
-                detail="Permission denied",
-            )
+        ensure_can_publish(challenge.get("creator_id"), user_id)
 
         if challenge.get("status") == PUBLISHED_STATUS:
             raise HTTPException(
@@ -162,3 +159,4 @@ def publish_challenge(
             status_code=500,
             detail="Failed to publish challenge",
         )
+
