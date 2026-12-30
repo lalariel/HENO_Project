@@ -70,5 +70,17 @@
   color: var(--color-text-success);
   font-size: var(--font-size-helper);
 }
-.challenge-saved-preview { display: grid; gap: 20px; align-content: start; padding-block: 24px; }
+.challenge-saved-preview { display: flex; flex-direction: column; gap: 16px; padding-block: 20px; }
+.challenge-saved-preview > * { flex-shrink: 0; }
 .challenge-saved-preview h2 { margin: 0; overflow-wrap: anywhere; }
+
+.challenge-publish-footer {
+  flex: 0 0 auto;
+  min-inline-size: 0;
+}
+.ct-page .challenge-publish-footer input[type="checkbox"] {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  min-block-size: 0;
+  padding: 0;
+}

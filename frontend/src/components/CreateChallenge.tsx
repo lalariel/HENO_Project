@@ -94,7 +94,7 @@ function CreateChallenge() {
     const pendingTask = Boolean(editingTaskId) || JSON.stringify(taskDraft) !== JSON.stringify(initialManualTaskForm);
     const invalidTasks = tasks.some(task => Object.keys(validateManualTask(manualTaskToForm(task), taskContext)).length > 0);
     const planIssue = pendingTask
-      ? "יש להשלים ולהוסיף את המשימה הנוכחית לתוכנית לפני שמירת הטיוטה."
+      ? "יש להשלים ולהוסיף את המשימה הנוכחית לתוכנית לפני שמירת הטיוטה, או למחוק אותה אם אינה רלוונטית."
       : invalidTasks ? "יש לתקן את המשימות המסומנות בתוכנית." : "";
     if (planIssue) setTaskIssue(planIssue);
 
@@ -120,7 +120,7 @@ function CreateChallenge() {
     }
 
     if (planIssue) {
-      setErrorMessage(planIssue);
+      setErrorMessage("יש לתקן את השדות המסומנים");
       requestAnimationFrame(() => document.getElementById("task-plan-panel")?.scrollIntoView({ block: "center" }));
       return;
     }
@@ -153,16 +153,17 @@ function CreateChallenge() {
     return (
       <PageCard mode="create">
         <div className="ct-scroll challenge-saved-preview" role="region" aria-label="תוכנית המשימות שנשמרה">
-          <p className="challenge-success" role="status">{successMessage}</p>
           <h2>{savedChallenge.name}</h2>
           <TaskPlanPreview tasks={savedChallenge.tasks.map(fromSavedTask)} duration={savedChallenge.duration_days} startDate={savedChallenge.start_date ?? undefined} />
+        </div>
+        <footer className="ct-actions challenge-publish-footer">
           <PublishChallengeSection key={savedChallenge.id}
             challengeId={savedChallenge.id} challengeStatus={savedChallenge.status}
             taskCount={savedChallenge.tasks.length}
+            footerLayout
+            draftMessage={successMessage}
+            onCreateNext={() => { setSavedChallenge(null); setSuccessMessage(""); }}
             onChallengePublished={challenge => setSavedChallenge(previous => previous ? { ...previous, status: challenge.status } : null)} />
-        </div>
-        <footer className="ct-actions">
-          <Button type="button" variant="ghost" onClick={() => { setSavedChallenge(null); setSuccessMessage(""); }}>יצירת אתגר נוסף</Button>
         </footer>
       </PageCard>
     );

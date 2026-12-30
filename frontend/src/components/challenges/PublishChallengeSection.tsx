@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '../ui'
 import type { Challenge } from '../../services/publishChallengeService'
 import { PublishChallengeButton } from './PublishChallengeButton'
 import { getPublishErrorFeedback } from './publishFeedback'
@@ -12,6 +13,9 @@ export interface PublishChallengeSectionProps {
   onChallengePublished?: (challenge: Challenge) => void
   disabled?: boolean
   className?: string
+  footerLayout?: boolean
+  draftMessage?: string
+  onCreateNext?: () => void
 }
 
 export function PublishChallengeSection({
@@ -21,6 +25,9 @@ export function PublishChallengeSection({
   onChallengePublished,
   disabled,
   className,
+  footerLayout = false,
+  draftMessage,
+  onCreateNext,
 }: PublishChallengeSectionProps) {
   const [prevChallengeId, setPrevChallengeId] = useState(challengeId)
   const [dismissedSuccessId, setDismissedSuccessId] = useState<string | null>(
@@ -56,9 +63,13 @@ export function PublishChallengeSection({
     publishedChallenge?.id === challengeId &&
     dismissedSuccessId !== challengeId
 
+  const footerMessage = isPublished
+    ? (showSuccess && publishedChallenge ? `האתגר "${publishedChallenge.name}" פורסם בהצלחה.` : 'האתגר פורסם בהצלחה.')
+    : draftMessage
+
   return (
-    <div className={styles.section}>
-      {showSuccess && publishedChallenge && (
+    <div className={[styles.section, footerLayout && styles.footerSection].filter(Boolean).join(' ')}>
+      {!footerLayout && showSuccess && publishedChallenge && (
         <div
           className={`${styles.banner} ${styles.success}`}
           role="status"
@@ -111,6 +122,20 @@ export function PublishChallengeSection({
         isLoading={isPublishing}
         disabled={Boolean(disabled) || isPublished}
         className={className}
+        footerLayout={footerLayout}
+        published={footerLayout && isPublished}
+        status={footerLayout && footerMessage ? (
+          <p className={styles.inlineSuccess} role="status">
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="10" cy="10" r="8.5" />
+              <path d="m6 10 2.5 2.5L14 7" />
+            </svg>
+            <span>{footerMessage}</span>
+          </p>
+        ) : undefined}
+        secondaryAction={footerLayout && onCreateNext ? (
+          <Button type="button" variant="ghost" onClick={onCreateNext} disabled={isPublishing}>יצירת אתגר נוסף</Button>
+        ) : undefined}
         onPublish={planApproved => {
           void publish(challengeId, planApproved)
         }}
