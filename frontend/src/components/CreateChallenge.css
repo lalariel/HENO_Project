@@ -68,3 +68,5 @@
   color: var(--color-text-success);
   font-size: var(--font-size-helper);
 }
+.challenge-saved-preview { display: grid; gap: 20px; align-content: start; padding-block: 24px; }
+.challenge-saved-preview h2 { margin: 0; overflow-wrap: anywhere; }

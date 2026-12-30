@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
 import { initialChallengeForm } from "../types/challenge";
-import type { ChallengeFormData } from "../types/challenge";
+import type { ChallengeFormData, SavedChallenge } from "../types/challenge";
 import {
   validateChallenge,
   type ChallengeErrors,
@@ -12,7 +12,10 @@ import {
   ChallengeApiError,
 } from "../services/challengeService";
 import PageCard from "./PageCard";
-import { Button, Input, Select } from "./ui";
+import { Button, Input, Select, Modal } from "./ui";
+import { TaskPlanPreview } from "./tasks/TaskPlanPreview";
+import { PublishChallengeSection } from "./challenges/PublishChallengeSection";
+import { fromSavedTask } from "../utils/taskApiMapping";
 import { TaskPlanSection } from "./tasks/TaskPlanSection";
 import { initialManualTaskForm, type ManualTaskItem, type ManualTaskFormData } from "../types/task";
 import { manualTaskToForm, validateManualTask } from "../utils/manualTaskValidation";
@@ -42,6 +45,9 @@ function CreateChallenge() {
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [taskValidationRequested, setTaskValidationRequested] = useState(false);
   const [taskIssue, setTaskIssue] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [savedChallenge, setSavedChallenge] = useState<SavedChallenge | null>(null);
+  const closePreview = useCallback(() => setPreviewOpen(false), []);
 
   const updateField = <K extends keyof ChallengeFormData>(
     field: K,
@@ -128,6 +134,7 @@ function CreateChallenge() {
       const payload = buildChallengePayload(form, tasks);
       const saved = await createChallenge(payload);
       setSuccessMessage(`האתגר נשמר בהצלחה כטיוטה! נשמרו ${saved.tasks.length} משימות.`);
+      setSavedChallenge(saved);
       setTasks([]);
       setEditingTaskId(null);
       setForm(initialChallengeForm);
@@ -144,6 +151,25 @@ function CreateChallenge() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (savedChallenge) {
+    return (
+      <PageCard mode="create">
+        <div className="ct-scroll challenge-saved-preview" role="region" aria-label="תוכנית המשימות שנשמרה">
+          <p className="challenge-success" role="status">{successMessage}</p>
+          <h2>{savedChallenge.name}</h2>
+          <TaskPlanPreview tasks={savedChallenge.tasks.map(fromSavedTask)} duration={savedChallenge.duration_days} />
+          <PublishChallengeSection key={savedChallenge.id}
+            challengeId={savedChallenge.id} challengeStatus={savedChallenge.status}
+            taskCount={savedChallenge.tasks.length}
+            onChallengePublished={challenge => setSavedChallenge(previous => previous ? { ...previous, status: challenge.status } : null)} />
+        </div>
+        <footer className="ct-actions">
+          <Button type="button" variant="ghost" onClick={() => { setSavedChallenge(null); setSuccessMessage(""); }}>יצירת אתגר נוסף</Button>
+        </footer>
+      </PageCard>
+    );
   }
 
   return (
@@ -426,11 +452,17 @@ function CreateChallenge() {
             ) : null}
           </div>
 
+          <Button type="button" variant="ghost" disabled={loading || tasks.length === 0}
+            onClick={() => setPreviewOpen(true)}>תצוגה מקדימה</Button>
           <Button type="submit" variant="primary" loading={loading}>
             שמירת טיוטה
           </Button>
         </footer>
       </form>
+      <Modal scope="content" title="תצוגה מקדימה של תוכנית המשימות" open={previewOpen} onClose={closePreview}
+        footer={<Button type="button" variant="primary" onClick={closePreview}>חזרה לעריכה</Button>}>
+        <TaskPlanPreview tasks={tasks} duration={Number(form.duration_days)} />
+      </Modal>
     </PageCard>
   );
 }
